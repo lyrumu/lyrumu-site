@@ -52,6 +52,9 @@ tag_icons:
 
 # 每篇文章的独立配置
 items:
+  - slug: 不开TUN使用Antigravity+Gemini-App指南
+    image: "image/notes/不开TUN使用Antigravity+Gemini-App指南.png"
+
   - slug: Claude网页版稳定使用方法
     image: "image/notes/Claude网页版稳定使用方法-v2.png"
 
