@@ -98,6 +98,8 @@ enableEmoji = true
 
   defaultBackgroundImage = ''
   defaultFeaturedImage = ''
+  # 全站默认社交分享预览图（供 Hugo 内置 Open Graph / Twitter Card 模板读取，自动启用 summary_large_image）
+  images = ['image/og-cover.jpg']
 
   # =====================================================================
   # 首页（封面）布局：使用 custom 布局，渲染在

@@ -22,6 +22,8 @@ class Page(HTMLParser):
         self.labels, self.label_for = {}, None
         self.social_descriptions = {"og:description": [], "twitter:description": []}
         self.social_titles = {"og:title": [], "twitter:title": []}
+        self.social_images = {"og:image": [], "twitter:image": []}
+        self.twitter_cards = []
         self.capture, self.anchor, self.alias = None, None, False
         self.in_head = False
         self.feed(text)
@@ -53,6 +55,10 @@ class Page(HTMLParser):
                 self.social_descriptions[key].append(attrs.get("content", ""))
             if key in self.social_titles:
                 self.social_titles[key].append(attrs.get("content", ""))
+            if key in self.social_images:
+                self.social_images[key].append(attrs.get("content", ""))
+            if key == "twitter:card":
+                self.twitter_cards.append(attrs.get("content", ""))
             if attrs.get("name") == "description":
                 self.description.append(attrs.get("content", ""))
             if attrs.get("http-equiv", "").lower() == "refresh":
@@ -112,6 +118,12 @@ def check(root):
         assert len(page.description) == 1 and page.description[0], file
         expected = "https://lyrumu.top/" + file.parent.relative_to(root).as_posix().strip(".")
         assert len(page.canonical) == 1 and unquote(page.canonical[0]) == expected.rstrip("/") + "/", file
+        assert page.twitter_cards == ["summary_large_image"], (file, page.twitter_cards)
+        assert len(page.social_images["og:image"]) == 1, (file, page.social_images)
+        assert page.social_images["twitter:image"] == page.social_images["og:image"], (file, page.social_images)
+        social_url = urlparse(page.social_images["og:image"][0])
+        assert social_url.scheme == "https" and social_url.netloc == "lyrumu.top", (file, social_url)
+        assert (root / unquote(social_url.path).lstrip("/")).is_file(), (file, social_url)
         assert set(page.icons) == {"/favicon.ico", "/favicon-32x32.png", "/favicon-16x16.png", "/favicon.svg"}, file
         assert page.schemas, file
         is_article = False
