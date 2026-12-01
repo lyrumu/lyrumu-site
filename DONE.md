@@ -8,8 +8,8 @@
 
 ## 2026-11-30 · 全站默认社交分享预览图
 
-- 新增全站默认社交预览图 `static/image/og-cover.jpg`（1024×537 JPEG，108 KB），并在 `hugo.toml` 的 `[params]` 中配置 `images = ['image/og-cover.jpg']`，使全站正式页面自动输出 `og:image`、`twitter:image` 与 `twitter:card = "summary_large_image"`；同步在 `tests/seo_check.py` 增加全站社交卡片图片与 `summary_large_image` 回归断言。
-- 本地通过生产构建、50 页 SEO 回归与补丁格式检查；线上部署及 X 卡片抓取刷新待部署后验证，未提交或部署，Hugo 既有兼容警告保留。
+- 新增 `static/image/og-cover.png`（1200×630），在 `hugo.toml` 配置 `params.images` 输出全站默认 `og:image` / `twitter:image` 与 `summary_large_image`，并在 `tests/seo_check.py` 补齐对应回归检查。
+- 本地通过生产构建、50 页 SEO 回归与补丁格式检查；线上部署及 X 卡片刷新待验证。
 
 ## 2026-11-26 · UI 细节修复与全站分隔线统一
 

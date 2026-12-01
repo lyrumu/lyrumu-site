@@ -16,13 +16,35 @@
     {{ with .Site.Params.keywords }}"keywords": {{ . }},{{ end }}
     "publisher" : {
       "@type": "Person",
-      "name": "{{ .Site.Params.Author.name | safeJS }}"
+      "name": "{{ .Site.Params.Author.name | safeJS }}",
+      "url": {{ site.Home.Permalink | safeURL }}
     }
   }
   </script>
 {{ else }}
   {{- $iso8601 := "2006-01-02T15:04:05-07:00" -}}
   {{- $showStructuredBreadcrumbs := site.Params.enableStructuredBreadcrumbs | default false -}}
+  {{- $articleImage := "" -}}
+  {{- if .IsPage -}}
+    {{- with .Params.images -}}
+      {{- $articleImage = (index . 0) | absURL -}}
+    {{- end -}}
+    {{- if not $articleImage -}}
+      {{- $pageImages := .Resources.ByType "image" -}}
+      {{- range slice "*featured*" "*cover*" "*thumbnail*" -}}
+        {{- if not $articleImage -}}
+          {{- with $pageImages.GetMatch . -}}
+            {{- $articleImage = .Permalink -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $articleImage -}}
+      {{- with site.Params.images -}}
+        {{- $articleImage = (index . 0) | absURL -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
   {{ if or .IsPage $showStructuredBreadcrumbs }}
   <script type="application/ld+json">
   [
@@ -34,11 +56,18 @@
     "name": "{{ .Title | safeJS }}",
     "headline": "{{ .Title | safeJS }}",
     {{ with .Description }}"description": "{{ . | safeJS }}",{{ end }}
+    {{ with $articleImage }}"image": {{ . }},{{ end }}
     {{ with .Site.Language.Locale }}"inLanguage": "{{ . }}",{{ end }}
     "url" : {{ .Permalink }},
     "author" : {
       "@type": "Person",
-      "name": "{{ .Site.Params.Author.name | safeJS }}"
+      "name": "{{ .Site.Params.Author.name | safeJS }}",
+      "url": {{ site.Home.Permalink | safeURL }}
+    },
+    "publisher" : {
+      "@type": "Person",
+      "name": "{{ .Site.Params.Author.name | safeJS }}",
+      "url": {{ site.Home.Permalink | safeURL }}
     },
     {{ with .PublishDate }}"copyrightYear": "{{ .Format "2006" }}",{{ end }}
     {{ with .Date }}"dateCreated": "{{ .Format $iso8601 }}",{{ end }}
@@ -60,22 +89,20 @@
     "@type": "BreadcrumbList",
     "itemListElement": [
       {{- $position := 0 -}}
-      {{- range .Ancestors -}}
-        {{- if not .IsHome -}}
-          {{- $position = add $position 1 -}}
-          {
-            "@type": "ListItem",
-            "position": {{ $position }},
-            "name": "{{ .Title }}",
-            "item": {{ .Permalink }}
-          },
-        {{- end -}}
+      {{- range .Ancestors.Reverse -}}
+        {{- $position = add $position 1 -}}
+        {
+          "@type": "ListItem",
+          "position": {{ $position }},
+          "name": "{{ .Title | safeJS }}",
+          "item": {{ .Permalink }}
+        },
       {{- end -}}
       {{- $position = add $position 1 -}}
       {
         "@type": "ListItem",
         "position": {{ $position }},
-        "name": "{{ .Title }}",
+        "name": "{{ .Title | safeJS }}",
         "item": {{ .Permalink }}
       }
     ]

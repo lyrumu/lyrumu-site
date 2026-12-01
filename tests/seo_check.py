@@ -1,6 +1,7 @@
 """Check a production build: python3 tests/seo_check.py /tmp/lyrumu-seo-after."""
 
 import json
+import re
 import sys
 from base64 import b64decode
 from collections import Counter
@@ -127,13 +128,24 @@ def check(root):
         assert set(page.icons) == {"/favicon.ico", "/favicon-32x32.png", "/favicon-16x16.png", "/favicon.svg"}, file
         assert page.schemas, file
         is_article = False
+        path = urlparse(page.canonical[0]).path
         for group in page.schemas:
             for item in group if isinstance(group, list) else [group]:
                 if item.get("@type") == "Article":
                     is_article = True
                     assert item.get("mainEntityOfPage") == page.canonical[0], file
+                    article_img = urlparse(item.get("image", ""))
+                    assert article_img.scheme == "https" and article_img.netloc == "lyrumu.top", (file, item)
+                    assert (root / unquote(article_img.path).lstrip("/")).is_file(), (file, article_img)
+                    assert item.get("author", {}).get("url") == "https://lyrumu.top/", (file, item)
+                    assert item.get("publisher", {}).get("url") == "https://lyrumu.top/", (file, item)
+                elif item.get("@type") == "BreadcrumbList":
+                    crumbs = item.get("itemListElement", [])
+                    assert crumbs and [c.get("position") for c in crumbs] == list(range(1, len(crumbs) + 1)), (file, crumbs)
+                    assert crumbs[0].get("item") == "https://lyrumu.top/", (file, crumbs)
+                    expected_last = "https://lyrumu.top/notes/" if path.startswith("/notes/page/") else page.canonical[0]
+                    assert crumbs[-1].get("item") == expected_last, (file, crumbs)
         # 评论只属于 notes 普通文章与既有独立页面；列表及其所有分页不能加载。
-        path = urlparse(page.canonical[0]).path
         if path == "/" or path.startswith(("/categories/", "/tags/", "/topics/", "/series/", "/notes/page/")):
             for key, descriptions in page.social_descriptions.items():
                 assert descriptions == page.description, (file, key, "Social description mismatch or duplicate")
@@ -177,6 +189,8 @@ def check(root):
                 assert (image.get("loading"), image.get("fetchpriority")) == expected, (file, index, image)
         for attrs in page.images:
             assert "alt" in attrs, (file, attrs)
+            if "src" in attrs:
+                assert attrs["src"], (file, attrs)
             if "article-blur-img" not in attrs.get("class", "").split():
                 continue
             assert attrs["src"].endswith(".webp"), (file, attrs)
@@ -353,6 +367,12 @@ def check(root):
         "/categories/devops/ /categories/ 301",
         "/categories/tools/ /categories/ 301",
     } <= redirects
+    llms_file = root / "llms.txt"
+    if llms_file.is_file():
+        llms_text = llms_file.read_text()
+        assert "Maintained manually" not in llms_text, "Internal note leaked in llms.txt"
+        for link in re.findall(r"\((/[^)]+)\)", llms_text):
+            assert (root / unquote(link).lstrip("/") / "index.html").is_file(), f"Broken link in llms.txt: {link}"
     print(f"PASS: {len(pages)} pages; unique titles/descriptions/H1; valid JSON-LD, links and image candidates.")
     print(f"Article default images: {len(image_sizes)} files, {sum(image_sizes.values()):,} bytes; "
           f"{sum(size > 100_000 for size in image_sizes.values())} over 100 kB.")

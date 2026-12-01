@@ -5,7 +5,6 @@
 
 ## Docs
 
-- [Style Test](/notes/style-test/): Markdown / frontmatter / heading / list / table / code / image / foldout / formula / link style test page
 - [Linux Basics: WSL2 Installation to OpenCode / Hermes Agent Deployment](/notes/linux-getting-started/): WSL2 setup, common Linux commands, OpenCode / Hermes Agent deployment, VMware shutdown hooks, WinNAT port conflicts, Dashboard repair, API network fix
 - [Python Package Development](/notes/python-env-setup/): Python environment setup and package publishing workflow
 
@@ -23,8 +22,3 @@
 ## About
 
 - [About lyrumu](/about/): Profile, skill tags, GitHub contribution chart, and contact info
-
----
-
-Add a new page here when you add content under `content/<section>/<slug>/`.
-Maintained manually (no auto-sync).
