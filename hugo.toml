@@ -253,8 +253,14 @@ enableEmoji = true
 # - JSON 保留：home 直接复用主题的 _default/index.json；旧 background
 #   frontmatter 与重复 layouts/home.json 已在首页封面收尾时移除
 # =============================================================================
+[outputFormats.LLMS]
+  mediaType = 'text/plain'
+  baseName = 'llms'
+  isPlainText = true
+  notAlternative = true
+
 [outputs]
-  home = ['HTML', 'RSS', 'JSON']
+  home = ['HTML', 'RSS', 'JSON', 'LLMS']
   section = ['HTML', 'RSS']
   taxonomy = ['HTML', 'RSS']
   term = ['HTML']

@@ -3,6 +3,7 @@ title: "DAILY"
 kicker: "DAILY · MODULE 03"
 subtitle: "hi"
 description: "Daily life on lyrumu's page, currently centered on music: explore my favorite tracks and open the playlist for previews and listening links."
+lastmod: 2026-10-16
 layout: "page"
 showHero: true
 showBreadcrumbs: true

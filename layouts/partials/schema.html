@@ -17,7 +17,11 @@
     "publisher" : {
       "@type": "Person",
       "name": "{{ .Site.Params.Author.name | safeJS }}",
-      "url": {{ site.Home.Permalink | safeURL }}
+      "url": {{ site.Home.Permalink | safeURL }},
+      "sameAs": [
+        "https://github.com/lyrumu",
+        "https://x.com/lyrumu58068"
+      ]
     }
   }
   </script>
@@ -62,12 +66,20 @@
     "author" : {
       "@type": "Person",
       "name": "{{ .Site.Params.Author.name | safeJS }}",
-      "url": {{ site.Home.Permalink | safeURL }}
+      "url": {{ site.Home.Permalink | safeURL }},
+      "sameAs": [
+        "https://github.com/lyrumu",
+        "https://x.com/lyrumu58068"
+      ]
     },
     "publisher" : {
       "@type": "Person",
       "name": "{{ .Site.Params.Author.name | safeJS }}",
-      "url": {{ site.Home.Permalink | safeURL }}
+      "url": {{ site.Home.Permalink | safeURL }},
+      "sameAs": [
+        "https://github.com/lyrumu",
+        "https://x.com/lyrumu58068"
+      ]
     },
     {{ with .PublishDate }}"copyrightYear": "{{ .Format "2006" }}",{{ end }}
     {{ with .Date }}"dateCreated": "{{ .Format $iso8601 }}",{{ end }}

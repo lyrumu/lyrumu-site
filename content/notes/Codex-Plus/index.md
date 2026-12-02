@@ -1,6 +1,6 @@
 ---
 title: "Codex Plus订阅指南(ios)"
-seoTitle: "ChatGPT Plus iOS 订阅：美区 Apple ID、礼品卡与 Codex 登录"
+seoTitle: "ChatGPT Plus iOS 订阅与 Codex 登录指南"
 date: 2026-08-03
 draft: false
 description: "国内订阅 ChatGPT Plus 官方套餐（20 美元）流程：美区 Apple ID、美区礼品卡兑换、iOS 内购升级、Codex 登录"

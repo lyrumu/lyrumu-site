@@ -6,6 +6,11 @@
 
 > 以下 2026-10-04～05 的变更均未提交或部署；Hugo 0.164.0 超出 Blowfish 声明范围的既有兼容警告保留。
 
+## 2026-12-02 · SEO 细节收尾、自动生成 `llms.txt` 与旧资源清理
+
+- 补全 `schema.html`（`Article` 图片/作者/发布者、`sameAs`、含首页的有序面包屑），移除 `music-player.html` 空 `src`，修复 `/works/` 卡片标题跳级并锁定原样式；改为由 `hugo.toml` + `layouts/index.llms.txt` 自动生成 `/llms.txt`，友链子页配置 `build.render: never` 消除空页；清理无引用的 `static/notes-assets/` 与 6 个历史素材（共约 42 MB），并补齐固定页 `lastmod`。
+- 同步扩充 `tests/seo_check.py` 与 `PROJECT_MAP.md`；本地通过生产构建、49 页 SEO 回归、31 项 Node 单测与补丁检查，浏览器抽查与线上部署待验证。
+
 ## 2026-11-30 · 全站默认社交分享预览图
 
 - 新增 `static/image/og-cover.png`（1200×630），在 `hugo.toml` 配置 `params.images` 输出全站默认 `og:image` / `twitter:image` 与 `summary_large_image`，并在 `tests/seo_check.py` 补齐对应回归检查。

@@ -124,7 +124,7 @@ f:\Notes\
 │
 ├── content/                        # ★ 所有页面内容
 │   ├（待整理）
-│   ├── friends/_index.md           # /friends/ 友链列表；从 ABOUT ME 进入，复用原生外链字段与定制卡片
+│   ├── friends/_index.md           # /friends/ 友链列表；子页通过 cascade build.render: never 仅作卡片数据源，复用原生外链字段与定制卡片
 │   ├── notes/                      # /notes/ 文章入口（layout:list + list.html 卡片列表）
 │   │   └── _index.md               # notes 入口页（正文 + 自动文章列表 + cascade 控制后代文章的 taxonomy/edit/pagination）
 │   ├── works/                      # /works/ 作品分类列表（Project / Demo）
@@ -150,6 +150,7 @@ f:\Notes\
 │   └── notes.yaml                  # /notes/ 每篇文章的封面图 / 降级图标配置 + tag_icons 映射（图片在 assets/image/notes/）
 │
 ├── layouts/                        # ★ 自定义模板（覆写主题）
+│   ├── index.llms.txt              # 首页自定义 LLMS 输出模板，构建时自动生成 /llms.txt
 │   ├── _default/list.html          # 栏目入口 → page-hero + 正文 + 子页面列表（notes/friends/about/works/life/music）
 │   ├── _default/_markup/render-image.html # 正文 Markdown 图片：响应式 WebP + 24px LQIP blur-up
 │   ├── page.html                   # kind=page 的项目级模板；当前 notes 普通文章也命中这里，taxonomy/edit/pagination 需在此补回
@@ -197,8 +198,7 @@ f:\Notes\
 │   │       ├── projects/           # 旧项目封面位置；新图使用 assets/image/projects/
 │   │       └── resources/          # /works/resources/ 资源封面（用户自行放入）
 │   ├── life/music/                 # /life/music/ 30s 试听片段（fair use 抗辩）
-│   ├── works-resources/            # /works/resources/ 下载文件（用户自行放入）
-│   └── notes-assets/               # 可下载资源（aipython, minecraft, tools）
+│   └── works-resources/            # /works/resources/ 下载文件（用户自行放入）
 │
 ├── themes/blowfish/                # 主题本体（一般不改）
 │                                # ⚠️ 例外 1：layouts/_default/baseof.html

@@ -3,7 +3,7 @@ title: "Linux Basics: WSL2 Setup and AI Agent Practices"
 seoTitle: "WSL2 Linux Setup & AI Agent Practices"
 date: 2026-06-23
 draft: false
-description: "WSL2 Ubuntu Installation and Configuration, Linux Common Commands, AI Agent General Practices (Session Discovery and Recovery, Project Mounting, Security Hardening), and WSL2 Common Issues Fix Records"
+description: "WSL2 Ubuntu setup, common Linux commands, AI agent practices (sessions, mounting, security), and troubleshooting notes."
 slug: ""
 aliases: []
 weight: 0 #如果文章需要置顶 把weight改成负数即可

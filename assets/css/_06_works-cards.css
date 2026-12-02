@@ -236,14 +236,15 @@ html.dark .work-status-badge.is-archived {
   color: var(--fg-soft);
 }
 
-.project-card-name {
+.project-card-name,
+.prose h2.project-card-name {
   font-family: var(--font-serif-display);
-  font-size: 1.2rem;
+  font-size: 1.35rem;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--fg-base);
-  margin: 0;
-  font-variation-settings: "opsz" 60;
+  margin: 2rem 0 0;
+  font-variation-settings: "opsz" 80;
   line-height: 1.2;
 }
 .project-card-desc {

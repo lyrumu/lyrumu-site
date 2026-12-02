@@ -2,6 +2,7 @@
 title: "ABOUT ME"
 kicker: "ABOUT ME · MODULE 04"
 description: "Personal profile of lyrumu — a student and beginner developer in Hangzhou, China, sharing the technical stack, current focus, and learning path."
+lastmod: 2026-11-22
 layout: "page"
 showHero: false
 showBreadcrumbs: true

@@ -3,6 +3,7 @@
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 from base64 import b64decode
 from collections import Counter
 from html.parser import HTMLParser
@@ -14,6 +15,7 @@ class Page(HTMLParser):
     def __init__(self, text):
         super().__init__()
         self.title, self.description, self.headings = "", [], []
+        self.heading_levels = []
         self.canonical, self.icons, self.images, self.links, self.schemas = [], [], [], [], []
         self.scripts, self.blur_wrappers = [], []
         self.inputs, self.project_cards, self.stylesheets = [], [], []
@@ -70,6 +72,8 @@ class Page(HTMLParser):
             self.icons.append(attrs.get("href", ""))
         if tag == "link" and attrs.get("rel") == "stylesheet":
             self.stylesheets.append(attrs["href"])
+        if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self.heading_levels.append(int(tag[1]))
         if (tag == "title" and self.in_head) or tag == "h1" or (tag == "script" and attrs.get("type") == "application/ld+json"):
             self.capture = [tag, ""]
         if tag == "a":
@@ -116,6 +120,8 @@ def check(root):
         if page.alias or file.name == "404.html":
             continue
         assert page.title and len(page.headings) == 1, file
+        for prev_lvl, cur_lvl in zip(page.heading_levels, page.heading_levels[1:]):
+            assert cur_lvl <= prev_lvl + 1, (file, "Skipped heading level", page.heading_levels)
         assert len(page.description) == 1 and page.description[0], file
         expected = "https://lyrumu.top/" + file.parent.relative_to(root).as_posix().strip(".")
         assert len(page.canonical) == 1 and unquote(page.canonical[0]) == expected.rstrip("/") + "/", file
@@ -129,16 +135,21 @@ def check(root):
         assert page.schemas, file
         is_article = False
         path = urlparse(page.canonical[0]).path
+        expected_same_as = ["https://github.com/lyrumu", "https://x.com/lyrumu58068"]
         for group in page.schemas:
             for item in group if isinstance(group, list) else [group]:
-                if item.get("@type") == "Article":
+                if item.get("@type") == "WebSite":
+                    assert item.get("publisher", {}).get("sameAs") == expected_same_as, (file, item)
+                elif item.get("@type") == "Article":
                     is_article = True
                     assert item.get("mainEntityOfPage") == page.canonical[0], file
                     article_img = urlparse(item.get("image", ""))
                     assert article_img.scheme == "https" and article_img.netloc == "lyrumu.top", (file, item)
                     assert (root / unquote(article_img.path).lstrip("/")).is_file(), (file, article_img)
                     assert item.get("author", {}).get("url") == "https://lyrumu.top/", (file, item)
+                    assert item.get("author", {}).get("sameAs") == expected_same_as, (file, item)
                     assert item.get("publisher", {}).get("url") == "https://lyrumu.top/", (file, item)
+                    assert item.get("publisher", {}).get("sameAs") == expected_same_as, (file, item)
                 elif item.get("@type") == "BreadcrumbList":
                     crumbs = item.get("itemListElement", [])
                     assert crumbs and [c.get("position") for c in crumbs] == list(range(1, len(crumbs) + 1)), (file, crumbs)
@@ -367,12 +378,29 @@ def check(root):
         "/categories/devops/ /categories/ 301",
         "/categories/tools/ /categories/ 301",
     } <= redirects
+    assert not (root / "friends/wangtanzhi/index.html").exists(), "Friend card entry should not render standalone page"
+    assert not (root / "notes-assets").exists(), "Legacy notes-assets directory should not be published"
+    sitemap_tree = ET.parse(root / "sitemap.xml")
+    sitemap_ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    sitemap_urls = sitemap_tree.findall("s:url", sitemap_ns)
+    assert sitemap_urls, "Empty sitemap.xml"
+    for entry in sitemap_urls:
+        loc = entry.findtext("s:loc", default="", namespaces=sitemap_ns)
+        lastmod = entry.findtext("s:lastmod", default="", namespaces=sitemap_ns)
+        assert loc and lastmod, (loc, lastmod)
     llms_file = root / "llms.txt"
-    if llms_file.is_file():
-        llms_text = llms_file.read_text()
-        assert "Maintained manually" not in llms_text, "Internal note leaked in llms.txt"
-        for link in re.findall(r"\((/[^)]+)\)", llms_text):
-            assert (root / unquote(link).lstrip("/") / "index.html").is_file(), f"Broken link in llms.txt: {link}"
+    assert llms_file.is_file(), "Auto-generated llms.txt missing"
+    llms_text = llms_file.read_text()
+    assert "Maintained manually" not in llms_text, "Internal note leaked in llms.txt"
+    llms_links = set()
+    for link in re.findall(r"\((https://lyrumu\.top/[^)]*|/[^)]+)\)", llms_text):
+        parsed = urlparse(link)
+        target = unquote(parsed.path).lstrip("/")
+        assert (root / target / "index.html").is_file(), f"Broken link in llms.txt: {link}"
+        llms_links.add("/" + target)
+    for detail_path in detail_paths:
+        assert detail_path in llms_links, f"Missing work in llms.txt: {detail_path}"
+    assert 'type="text/plain"' not in home and "type=text/plain" not in home, "llms.txt should not add head alternate link"
     print(f"PASS: {len(pages)} pages; unique titles/descriptions/H1; valid JSON-LD, links and image candidates.")
     print(f"Article default images: {len(image_sizes)} files, {sum(image_sizes.values()):,} bytes; "
           f"{sum(size > 100_000 for size in image_sizes.values())} over 100 kB.")
