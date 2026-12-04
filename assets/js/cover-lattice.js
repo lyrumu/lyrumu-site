@@ -235,7 +235,7 @@
   }
 
   function drawStardust(now, staticMode) {
-    if (!stardustCanvas) return;
+    if (!stardustCanvas || compactLayout.matches) return;
     const ctx = stardustCanvas.getContext("2d");
     if (!ctx) return;
 
@@ -272,6 +272,7 @@
   }
 
   function drawLattice(now, dtSec, staticMode) {
+    if (compactLayout.matches) return; // 手机端隐藏音符盘，跳过遮罩构建与绘制
     const img = buildSceneMask();
     const ctx = latticeCanvas.getContext("2d");
     if (!img || !ctx) return;
