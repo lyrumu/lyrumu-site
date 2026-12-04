@@ -63,7 +63,6 @@ function setup({ compact = false, reduced = false, coarse = false } = {}) {
 
 test("parallax reverses exactly, stays small, and respects native input and motion preferences", () => {
   const s = setup();
-  assert.ok(s.classes.has("is-orbit-looping"));
   for (const y of [0, 80, 300, 400, 440, 520, 800, 10000, 800, 520, 440, 400, 300, 80, 0, -100]) {
     s.scroll(y);
     assert.equal(Number(s.properties.get("--cover-scroll-progress")), Math.min(1, Math.max(0, y) / 800));
@@ -77,16 +76,11 @@ test("parallax reverses exactly, stays small, and respects native input and moti
   for (let i = 0; i < 20; i++) s.events.get("scroll").fn();
   assert.equal(s.frames.size, 1);
   s.flush();
-  s.visible(false);
-  assert.equal(s.classes.has("is-orbit-looping"), false);
-  s.visible(true);
-  assert.ok(s.classes.has("is-orbit-looping"));
   for (const options of [{ compact: true }, { reduced: true }]) {
     const staticScene = setup(options);
     staticScene.scroll(400);
     assert.equal(staticScene.classes.has("is-scroll-enhanced"), false);
     assert.equal(staticScene.classes.has("is-scrolling-up"), false);
-    assert.equal(staticScene.classes.has("is-orbit-looping"), false);
     assert.equal(staticScene.properties.get("--cover-camera-y"), "0px");
     assert.equal(staticScene.properties.get("--cover-scroll-progress"), "0");
     assert.equal(staticScene.recentProperties.get("--cover-recent-progress"), "0");
@@ -138,7 +132,6 @@ test("pointer depth is bounded and resets on leave, blur, visibility and motion 
   assert.equal(s.properties.get("--cover-pointer-x"), "0px");
   s.visible(true); s.pointer(1200, 100);
   s.document.hidden = true; s.events.get("visibilitychange").fn(); s.flush();
-  assert.equal(s.classes.has("is-orbit-looping"), false);
   assert.equal(s.properties.get("--cover-pointer-x"), "0px");
   for (const options of [{ compact: true }, { reduced: true }, { coarse: true }]) {
     const staticScene = setup(options); staticScene.pointer(1200, 100);
@@ -170,7 +163,10 @@ test("Hugo outputs native recent cards and a static cover without carousel or ho
     assert.match(html, /home-recent-grid/);
     assert.match(html, /href=#home-recent/);
     assert.match(html, /cover-music-field__disc/);
-    assert.equal((html.match(/class="cover-music-field__traveller /g) || []).length, 2);
+    assert.match(html, /data-cover-lattice/);
+    assert.match(html, /data-cover-stardust/);
+    assert.match(html, /\/js\/cover-lattice\.min\./);
+    assert.doesNotMatch(html, /cover-violin-engraving/);
     assert.match(html, /data-cover-interaction/);
     assert.doesNotMatch(html, /cover-music-field__light/);
     assert.doesNotMatch(html, /cover-carousel|Homepage sections|has-cover-carousel-js/);

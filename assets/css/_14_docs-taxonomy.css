@@ -34,7 +34,7 @@ a.docs-taxonomy-chip:hover,
 label.docs-taxonomy-chip:hover,
 .works-category-input:checked + .docs-taxonomy-chip {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--selection-bg);
 }
 

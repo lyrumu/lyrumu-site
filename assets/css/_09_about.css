@@ -208,7 +208,7 @@
   transition: transform 0.22s ease, color 0.22s ease;
 }
 .about-timeline-group[open] .about-timeline-group-summary::after {
-  color: var(--accent);
+  color: var(--accent-text);
   transform: rotate(225deg);
 }
 .about-timeline-group-main {
@@ -247,7 +247,7 @@
   height: 2.2rem;
   border-radius: 9999px;
   border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-serif-display);
   font-size: 0.82rem;
   line-height: 1;
@@ -275,7 +275,7 @@
   cursor: pointer;
 }
 .about-milestone[open] .about-milestone-summary::after {
-  color: var(--accent);
+  color: var(--accent-text);
   transform: rotate(225deg);
 }
 .about-milestone-summary-main {
@@ -333,6 +333,27 @@
 }
 .about-timeline-body {
   min-width: 0;
+}
+
+/* 原生 <details> 展开/收起平滑动画（渐进增强，不支持 interpolate-size 的浏览器瞬时切换） */
+.about-timeline-group::details-content,
+.about-milestone::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+.about-timeline-group:not([open])::details-content,
+.about-milestone:not([open])::details-content {
+  block-size: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .about-timeline-group::details-content,
+  .about-milestone::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.28s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
 }
 
 /* =============================================================================
@@ -648,7 +669,7 @@ html.dark .about-contact-btn:hover {
   line-height: 1.7;
 }
 .about-contact-fallback a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;

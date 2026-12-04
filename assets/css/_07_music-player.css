@@ -216,12 +216,12 @@ html.dark .music-player {
   transform: scale(1.06);
 }
 .music-player-btn.is-active {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .music-player-btn.is-primary {
   width: 2.7rem;
   height: 2.7rem;
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: color-mix(in srgb, var(--accent) 50%, transparent);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
@@ -371,7 +371,7 @@ body:has(.music-player.is-visible) {
 }
 .copy-toast-icon {
   flex-shrink: 0;
-  color: var(--accent);
+  color: var(--accent-text);
   /* 圆形高亮底，模仿 iOS 通知图标的"标记气泡" */
   background: color-mix(in srgb, var(--accent) 18%, transparent);
   border-radius: 9999px;

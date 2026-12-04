@@ -89,13 +89,6 @@
   45%, 70% { opacity: 1; }
   100% { opacity: 0.16; transform: translateY(0.34rem) rotate(45deg); }
 }
-@keyframes cover-orbit-travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-@keyframes cover-note-rise {
-  0%, 14% { opacity: 0; transform: translate(-5px, 15px); }
-  30% { opacity: 0.42; }
-  58% { opacity: 0.15; }
-  72%, 100% { opacity: 0; transform: translate(12px, -32px); }
-}
 .home-recent {
   --home-recent-inset: clamp(2rem, 4vw, 3.5rem);
   position: relative;
@@ -124,7 +117,7 @@
   padding: 0;
 }
 .home-feed-toggle:not(:disabled) { cursor: pointer; }
-.home-feed-toggle:not(:disabled):hover { color: var(--accent); }
+.home-feed-toggle:not(:disabled):hover { color: var(--accent-text); }
 .home-feed-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .home-feed-toggle [data-feed-icon] { font-family: var(--font-sans); font-size: 0.6em; opacity: 0.6; }
 .home-feed-status { margin-block: -0.75rem 1.5rem; color: var(--fg-mute); }
@@ -157,18 +150,10 @@
     opacity: clamp(0, calc(var(--cover-scroll-progress, 0) * 2.4), 1);
   }
   .is-scroll-enhanced.is-scrolling-up .cover-content::after { opacity: 0; }
-  .cover-music-field__disc, .cover-music-field__orbits,
-  .cover-music-field__notes, .cover-music-field__staff {
+  .cover-music-field__disc,
+  .cover-music-field__stardust {
     transition: transform 700ms cubic-bezier(0.2, 0.65, 0.3, 1);
   }
-  .is-scroll-enhanced .cover-music-field__traveller { animation: cover-orbit-travel 32s linear infinite paused; }
-  .is-scroll-enhanced .cover-music-field__traveller--two { animation-duration: 47s; animation-direction: reverse; animation-delay: -12s; }
-  .is-scroll-enhanced .cover-floating-note { animation: cover-note-rise 12s ease-in-out infinite paused; }
-  .is-scroll-enhanced .cover-floating-note--two { animation-delay: -3s; }
-  .is-scroll-enhanced .cover-floating-note--three { animation-delay: -6s; }
-  .is-scroll-enhanced .cover-floating-note--four { animation-delay: -9s; }
-  .is-scroll-enhanced.is-orbit-looping .cover-music-field__traveller,
-  .is-scroll-enhanced.is-orbit-looping .cover-floating-note { animation-play-state: running; }
   .cover-header-rail { gap: 0.3rem clamp(0.6rem, 1vw, 0.85rem); }
   .cover-masthead-meta .cover-views-meta { padding-left: 0.65rem; }
   .cover-kicker { font-size: 0.66rem; letter-spacing: 0.34em; }

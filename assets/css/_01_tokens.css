@@ -58,6 +58,8 @@
    CSS 变量 — 浅色（默认）
    -------------------------------------------------------------------------- */
 :root {
+  color-scheme: light;
+
   /* 衬线 */
   --font-serif-display: "Fraunces", "Newsreader", "Cormorant Garamond",
                         "Source Han Serif SC", "Songti SC", "Noto Serif SC",
@@ -81,6 +83,8 @@
   --fg-soft: #706E66;
   --line:    #C9C7BF;
   --accent:  #D97757;
+  /* 用作文字色的强调色：#D97757 在 #FAF9F5 上仅约 3:1，文字改用更深一档（约 5:1）；装饰/边框仍用 --accent */
+  --accent-text: #B04A2A;
   --selection-bg: rgba(217, 119, 87, 0.18);
 
   /* ---- About 页面专用变量 ----
@@ -90,27 +94,31 @@
   --about-avatar-shadow: rgba(0, 0, 0, 0.15);
   --about-tag-shadow:    rgba(0, 0, 0, 0.08);
 
-  /* 熟练程度（蓝 = 熟练 / 紫 = 了解 / 绿 = 学习中） */
-  --tag-blue-bg:   #e0f2fe;
-  --tag-blue-fg:   #0369a1;
-  --tag-purple-bg: #f3e8ff;
-  --tag-purple-fg: #7c3aed;
-  --tag-green-bg:  #d1fae5;
-  --tag-green-fg:  #059669;
+  /* 熟练程度（变量名沿用旧命名，实际色相已改为暖色系：
+     blue 槽 = 鼠尾草绿（熟练）/ purple 槽 = 陶土（了解）/ green 槽 = 赭金（学习中）） */
+  --tag-blue-bg:   #E3E8D6;
+  --tag-blue-fg:   #3F5A43;
+  --tag-purple-bg: #F0E1DC;
+  --tag-purple-fg: #6B443D;
+  --tag-green-bg:  #F3E6C8;
+  --tag-green-fg:  #7A5410;
 }
 
 /* -----------------------------------------------------------------------------
    CSS 变量 — 暗色覆写（html.dark · Claude 风：近黑 + 米黄文字）
    -------------------------------------------------------------------------- */
 html.dark {
+  color-scheme: dark;
+
   --bg-base: #141413;
   --bg-deep: #0F0E0D;
   --fg-base: #FAF9F5;
   --fg-mute: #B0AEA6;
-  --fg-soft: #807D77;
+  --fg-soft: #8A8780;
   /* Claude 官方 surface：#30302E，比 #2A2926 亮一档，卡片边框对比度刚好 */
   --line:    #30302E;
   --accent:  #E08769;
+  --accent-text: var(--accent);
   --selection-bg: rgba(224, 135, 105, 0.25);
 
   /* ---------------------------------------------------------------------------
@@ -136,12 +144,12 @@ html.dark {
   --about-avatar-shadow: rgba(0, 0, 0, 0.55);
   --about-tag-shadow:    rgba(0, 0, 0, 0.35);
 
-  --tag-blue-bg:   color-mix(in srgb, #0ea5e9 18%, transparent);
-  --tag-blue-fg:   #7dd3fc;
-  --tag-purple-bg: color-mix(in srgb, #8b5cf6 18%, transparent);
-  --tag-purple-fg: #c4b5fd;
-  --tag-green-bg:  color-mix(in srgb, #10b981 18%, transparent);
-  --tag-green-fg:  #6ee7b7;
+  --tag-blue-bg:   color-mix(in srgb, #849671 22%, transparent);
+  --tag-blue-fg:   #B5C4A0;
+  --tag-purple-bg: color-mix(in srgb, #B0675A 22%, transparent);
+  --tag-purple-fg: #D9A89E;
+  --tag-green-bg:  color-mix(in srgb, #BC924C 22%, transparent);
+  --tag-green-fg:  #E3C07A;
 }
 
 /* -----------------------------------------------------------------------------
@@ -160,8 +168,13 @@ body, .prose {
   letter-spacing: -0.005em;
 }
 
+.prose {
+  font-size-adjust: from-font;
+}
+
 code, pre, kbd, samp {
   font-family: var(--font-mono);
+  font-size-adjust: from-font;
   font-feature-settings: "calt" 0;
 }
 

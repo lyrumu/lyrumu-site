@@ -37,7 +37,6 @@
     // 最多 48px 位差；位置只由滚动决定，向上滚动沿同一路径返回。
     scene.style.setProperty("--cover-camera-y", `${Math.min(48, window.innerHeight * 0.06) * progress}px`);
     const running = animated && visible && !document.hidden;
-    scene.classList.toggle("is-orbit-looping", running);
     if (!running || coarsePointer.matches) point = null;
     let x = 0, y = 0;
     if (point) {

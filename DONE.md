@@ -6,6 +6,11 @@
 
 > 以下 2026-10-04～05 的变更均未提交或部署；Hugo 0.164.0 超出 Blowfish 声明范围的既有兼容警告保留。
 
+## 2026-12-04 · 同源 prefetch 与浏览器配色声明
+
+- `extend-head.html` 新增 Speculation Rules（仅 `prefetch`、`moderate` 悬停触发，不 prerender，排除下载/mp3/RSS/`llms.txt`/外链/`nofollow`），`head.html` 新增 `<meta name="color-scheme" content="light dark">`；同时移除 `cover-scroll.js` 中已无 CSS 对应的 `is-orbit-looping`。
+
+
 ## 2026-12-02 · SEO 细节收尾、自动生成 `llms.txt` 与旧资源清理
 
 - 补全 `schema.html`（`Article` 图片/作者/发布者、`sameAs`、含首页的有序面包屑），移除 `music-player.html` 空 `src`，修复 `/works/` 卡片标题跳级并锁定原样式；改为由 `hugo.toml` + `layouts/index.llms.txt` 自动生成 `/llms.txt`，友链子页配置 `build.render: never` 消除空页；清理无引用的 `static/notes-assets/` 与 6 个历史素材（共约 42 MB），并补齐固定页 `lastmod`。
@@ -15,6 +20,12 @@
 
 - 新增 `static/image/og-cover.png`（1200×630），在 `hugo.toml` 配置 `params.images` 输出全站默认 `og:image` / `twitter:image` 与 `summary_large_image`，并在 `tests/seo_check.py` 补齐对应回归检查。
 - 本地通过生产构建、50 页 SEO 回归与补丁格式检查；线上部署及 X 卡片刷新待验证。
+
+## 2026-12-02 · 首页封面右侧升级为弹性十字微纹点阵与微针脚星尘
+
+- 将首页封面右侧由原静态渐变圆盘、11 圈噪点刻纹、186 KB 自动描边小提琴 SVG 及平行五线谱/漂浮字符音符，替换为 `assets/js/cover-lattice.js` 驱动的 46×46 弹性十字微纹点阵（`▪ / + / × / ✦` 三通道几何分层：石板蓝光盘、墨色小提琴、陶土琴弦）与外围微针脚星尘，并移除旧 `assets/image/cover/cover-violin-engraving.svg`（`layouts/partials/home/custom.html`、`layouts/partials/extend-head-uncached.html`、`assets/css/_08_cover.css`、`assets/css/_16_cover-scroll.css`）。
+- 交互按每帧 `getBoundingClientRect()` 做 1:1 局部光标坐标映射，支持 44px 弹簧阻尼弹性分流、扫过琴弦触发横向驻波震颤及点击扩散声波涟漪；离屏、切后台自动停帧，移动端、减少动态效果与无 JS 环境分别走静态首帧和 `<noscript>` 轻量 SVG 回退，并监听 `html.dark` 切换即时重绘配色。
+- 本地通过生产压缩构建、SEO 回归、`cover-scroll` 与全量 Node 单测及 `git diff --check`；桌面/移动端真实浏览器渲染观感、指针手感与线上部署待验证，未提交或部署，Hugo 0.164.0 既有主题兼容警告保留。
 
 ## 2026-11-26 · UI 细节修复与全站分隔线统一
 

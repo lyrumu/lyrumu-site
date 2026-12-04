@@ -62,7 +62,7 @@
   display: inline-block;
   padding: 0.5rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.4rem;
+  border-radius: 0.5rem;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   text-transform: uppercase;
@@ -75,7 +75,7 @@
 .not-found-btn:hover {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 @media (max-width: 720px) {
   .not-found {
@@ -155,7 +155,7 @@
 .main-menu a:hover,
 .main-menu a.active,
 .main-menu .site-menu-group--desktop:hover > .site-menu-group__trigger {
-  color: var(--accent) !important;
+  color: var(--accent-text) !important;
 }
 
 /* Hallmark · component: navigation disclosure · theme: existing site
@@ -201,7 +201,7 @@ html.dark .site-menu-group {
   margin: 0;
   padding: 0.35rem;
   border: 1px solid var(--menu-border);
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   background: linear-gradient(160deg, color-mix(in srgb, var(--menu-highlight) 16%, transparent), transparent 45%), var(--menu-surface);
   -webkit-backdrop-filter: blur(28px) saturate(1.3);
   backdrop-filter: blur(28px) saturate(1.3);
@@ -212,7 +212,7 @@ html.dark .site-menu-group {
   gap: 0.7rem;
   min-height: 2.75rem;
   padding: 0.55rem 0.7rem;
-  border-radius: 0.65rem;
+  border-radius: 0.5rem;
   color: var(--fg-base);
   text-decoration: none;
   transition: background-color var(--menu-duration) var(--menu-ease);
@@ -355,7 +355,7 @@ html.dark .site-menu-group {
 
 .site-brand-badge:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   background: color-mix(in srgb, var(--accent) 6%, transparent);
   transform: translateY(-1px);
 }
@@ -423,7 +423,7 @@ html.dark .site-brand-badge:hover {
 .pagination span {
   font-family: var(--font-serif-display);
   border: 1px solid var(--line) !important;
-  border-radius: 0.4rem !important;
+  border-radius: 0.5rem !important;
   background: transparent !important;
   color: var(--fg-base) !important;
 }
@@ -450,7 +450,7 @@ html.dark .site-brand-badge:hover {
   padding: 1rem 1.1rem;
   text-decoration: none !important;
   border: 1px solid color-mix(in srgb, var(--line) 88%, transparent);
-  border-radius: 0.7rem;
+  border-radius: 0.75rem;
   background: transparent;
   transition: border-color 0.35s cubic-bezier(0.22, 0.61, 0.36, 1),
               background 0.35s cubic-bezier(0.22, 0.61, 0.36, 1),
@@ -503,7 +503,7 @@ html.dark .site-brand-badge:hover {
 }
 
 .article-pagination-arrow {
-  color: var(--accent);
+  color: var(--accent-text);
   flex: 0 0 auto;
 }
 
@@ -672,7 +672,7 @@ html.dark body.is-music-page h1.page-title::after {
     margin: 0.75rem 0 1.25rem;
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: 0.55rem;
+    border-radius: 0.75rem;
     background: color-mix(in srgb, var(--bg-deep) 65%, transparent);
   }
   .prose details.toc-inside > summary {
@@ -714,7 +714,7 @@ nav[aria-label="breadcrumb"] a {
   transition: color 0.25s;
 }
 nav[aria-label="breadcrumb"] a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 nav[aria-label="breadcrumb"] ol {
   list-style: none;
@@ -728,7 +728,8 @@ nav[aria-label="breadcrumb"] ol {
 /* 面包屑链接前的 ← 装饰（仅第一个可见项） */
 nav[aria-label="breadcrumb"] li:not(.hidden) a::before {
   content: "← ";
-  color: var(--accent);
+  content: "← " / "";
+  color: var(--accent-text);
   font-family: var(--font-serif-display);
 }
 /* 后续可见项不再重复显示 ←（防止 "← A / ← B"） */

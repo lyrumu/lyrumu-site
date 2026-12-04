@@ -9,6 +9,8 @@
 {{ if .IsHome }}
   {{ $coverScroll := resources.Get "js/cover-scroll.js" | resources.Minify | resources.Fingerprint "sha512" }}
   <script src="{{ $coverScroll.RelPermalink }}" integrity="{{ $coverScroll.Data.Integrity }}" defer></script>
+  {{ $coverLattice := resources.Get "js/cover-lattice.js" | resources.Minify | resources.Fingerprint "sha512" }}
+  <script src="{{ $coverLattice.RelPermalink }}" integrity="{{ $coverLattice.Data.Integrity }}" defer></script>
   {{ $homeFeed := resources.Get "js/home-feed.js" | resources.Minify | resources.Fingerprint "sha512" }}
   <script src="{{ $homeFeed.RelPermalink }}" integrity="{{ $homeFeed.Data.Integrity }}" defer></script>
 {{ end }}

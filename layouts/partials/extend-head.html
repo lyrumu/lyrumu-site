@@ -121,6 +121,36 @@ window.addEventListener("load", function () {
 </script>
 
 {{/*
+  Speculation Rules API（保守同源 prefetch，仅 Chromium 支持，其余浏览器安全忽略）：
+  - 使用 moderate eagerness（悬停/交互触发），不做 prerender 以避免提前触发 Umami / Firebase 统计
+  - 排除下载资源、音频文件、RSS/llms 文本、外链与带 download / nofollow 的链接
+*/}}
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "tag": "site-internal-prefetch",
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/works-resources" } },
+          { "not": { "href_matches": "/works-resources/*" } },
+          { "not": { "href_matches": "/life/music/*.mp3" } },
+          { "not": { "href_matches": "/index.xml" } },
+          { "not": { "href_matches": "/*/index.xml" } },
+          { "not": { "href_matches": "/llms.txt" } },
+          { "not": { "selector_matches": "[download]" } },
+          { "not": { "selector_matches": "[target=\"_blank\"]" } },
+          { "not": { "selector_matches": "[rel~=nofollow]" } }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
+
+{{/*
   RSS / Atom feed 自动发现（2026-07-04 撤回）
   --------------------------------------------------------------------
   经测试：Hugo 在 [outputs] 含 RSS 时会自动给所有 home / section / 子 section

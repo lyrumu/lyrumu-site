@@ -429,7 +429,7 @@ html.dark .article-link--cover-card:hover {
 }
 
 .article-link--cover-card:hover .cover-card__title {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* 草稿态：禁用上浮和效果 */

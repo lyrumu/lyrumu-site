@@ -19,7 +19,7 @@
 | 改首页首帧主标题 / 站点说明 / 滚动提示，或 `PRO TEMPLUM` / 题词 / 统计开关 / 全站导航头像 / 顶栏 GitHub 链接 | [`data/cover.yaml`](file:///f:/Notes/data/cover.yaml) |
 | 改首页 Recent / Popular | `hugo.toml` 的 `[params.homepage]`：`showRecent / showRecentItems`；项目 `recent-articles/main.html`、`cardview.html` 与 `assets/js/home-feed.js`，复用共享文章卡与 Firebase 计数 |
 | 改封面的颜色 | [`assets/css/_01_tokens.css`](file:///F:/Notes/assets/css/_01_tokens.css) 顶部 `:root` / `html.dark` 的 `--bg-base / --line / --accent`（首页颜色已不再单独存进 `cover.yaml`） |
-| 改封面的字距 / 大小 / 音乐底片位置 / 盘面刻纹 | [`assets/css/_08_cover.css`](file:///F:/Notes/assets/css/_08_cover.css) 控制盘边与 `.cover-music-field__grooves` 的淡度；`layouts/partials/home/custom.html` 的 11 圈 SVG 刻纹控制间距、少量断口与固定手绘扰动 |
+| 改封面的字距 / 大小 / 音乐底片位置 / 弹性十字微纹点阵 | [`assets/css/_08_cover.css`](file:///F:/Notes/assets/css/_08_cover.css) 控制画布位置与尺寸；[`assets/js/cover-lattice.js`](file:///F:/Notes/assets/js/cover-lattice.js) 绘制 46×46 弹性分流十字微纹（小提琴与唱片三通道几何）及外围微针脚星尘 |
 | 改内页"小封面"的文案 | 对应 `content/xxx/_index.md` 的 frontmatter `kicker / subtitle` |
 | 改 /notes/ 入口展示方式（单列 / 3 列等）| `content/notes/_index.md` frontmatter `cardColumns`（1/2/3） |
 | 改 /notes/ 文章封面图或降级图标 | [`data/notes.yaml`](data/notes.yaml) 的 `items[]`（每篇 `image` / `icon` / `fallback_tag`）+ `tag_icons` 映射（**图片放 `assets/image/notes/`，写 `image/notes/xxx`，Hugo 才能缩放/转 WebP/生成占位**） |
@@ -87,7 +87,6 @@ f:\Notes\
 ├── assets/
 │   ├── css/
 │   │   ├── custom.css              # 文档索引（不再被加载，仅记录文件清单 + 加新文件 SOP）
-│   │   ├── custom.css.bak.v1       # 历史备份（v1 版本，已不再使用）
 │   │   ├── custom.css.bak.v2       # 历史备份（v2 = 拆分前的 3514 行原文件，紧急回滚用）
 │   │   ├── _01_tokens.css          # ★ @font-face + CSS 变量 (light/dark) + html/body 基线
 │   │   ├── _02_chrome.css          # ★ footer / 主菜单 / scroll-to-top / 分页 / TOC
@@ -113,6 +112,7 @@ f:\Notes\
 │       ├── works-filter.js          # 仅 Works 列表：分类 hash 与返回状态恢复
 │       ├── blur-image.js            # 通用 LQIP 切换 + 失败降级（extend-head.html 引用）
 │       ├── cover-scroll.js          # 仅首页：滚动 / 鼠标轻微视差与离屏暂停，不接管滚轮或触屏
+│       ├── cover-lattice.js         # 仅首页：46×46 弹性十字微纹点阵（1:1 精确光标分流/拨弦驻波/点击涟漪）与外围微针脚星尘
 │       ├── site-stats-days.js      # 站点在线天数前端校正（site-stats.html 引用）
 │       ├── music-player.js         # 播放器入口（装配依赖）
 │       └── music-player/           # 播放器模块（dom/storage/store/view/controller）
@@ -232,10 +232,10 @@ f:\Notes\
 | 全站导航品牌头像 | [`data/cover.yaml`](file:///f:/Notes/data/cover.yaml) 的 `avatar` | [`layouts/partials/header/basic.html`](layouts/partials/header/basic.html) + [`assets/css/_02_chrome.css`](assets/css/_02_chrome.css) |
 | 封面壳层 CSS（全屏画布 / masthead / 音乐唱片底片） | — | [`assets/css/_08_cover.css`](file:///F:/Notes/assets/css/_08_cover.css) |
 | 页面底色（封面与内页一致） | 主题 `--color-neutral` / 暗色 `--color-neutral-800` | `layouts/_default/baseof.html` 的 body 背景类；封面画布透明，无独立渐变或纸纹 |
-| 镜头移动 / 音符游走 / 内容衔接 | — | `assets/js/cover-scroll.js` 以被动 scroll + rAF 更新最多 48px 的滚动视差和 ±12px 的鼠标视差；`assets/css/_08_cover.css` 定义盘面静态蓝橙渐变（浓度 38% / 32%，衰减至 64% / 66%）与轨道，细节透明度只用于谱线和音符，避免压淡盘面颜色；`_16_cover-scroll.css` 负责轨道音符、浮起消散及静态降级，无扫光层 |
+| 镜头移动 / 点阵交互 / 内容衔接 | — | `assets/js/cover-scroll.js` 以被动 scroll + rAF 更新封面进度、最多 48px 的滚动视差和 hover-area 内 ±12px 的鼠标视差；`assets/js/cover-lattice.js` 绘制 Canvas 点阵与星尘，处理光标弹性位移、弦振、点击涟漪、主题重绘及离屏/后台暂停；`_08_cover.css` 控制画布位置和尺寸，`_16_cover-scroll.css` 控制滚动时的内容过渡与桌面指针命中区 |
 | 封面主题切换 | — | 直接复用主题原生顶栏按钮；首页不再保留封面专属切换器 |
 | 首页首屏关键图 / 字体预加载 | — | [`layouts/partials/head.html`](file:///f:/Notes/layouts/partials/head.html) |
-| 封面装饰元素（唱片小提琴蚀刻纹） | — | 使用 `assets/image/cover/cover-violin-engraving.svg`，由 `custom.html` 经 Hugo 压缩、指纹化后输出；旧 WebP、上下花纹和黑花素材已删除 |
+| 封面装饰元素（弹性十字微纹点阵与微针脚星尘） | — | `custom.html` 输出 `[data-cover-lattice]` 与 `[data-cover-stardust]` 双 Canvas 及 `<noscript>` 静态回退 SVG；`extend-head-uncached.html` 仅首页按需加载 `assets/js/cover-lattice.js`，旧 186 KB `cover-violin-engraving.svg` 已移除 |
 | 封面调色（明 / 暗） | [`assets/css/_01_tokens.css`](file:///f:/Notes/assets/css/_01_tokens.css) 的全局变量 | [`custom.html`](file:///f:/Notes/layouts/partials/home/custom.html) 的 `<style>` 块只负责把全局变量派生到封面局部变量 |
 | 首页 Recent / Popular | `hugo.toml` 的 `[params.homepage]` | `custom.html` 调用项目 `recent-articles/main.html`，固定使用当前卡片网格，不维护主题全宽 / 列表 / Show More 分支；`cardview.html` 按发布日期生成候选卡片，`home-feed.js` 切换最近六篇与热度最高六篇，无首页分页 |
 

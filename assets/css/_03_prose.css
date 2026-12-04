@@ -53,12 +53,13 @@
 }
 
 /* ----- 标题 ----- */
-.prose h1, .prose h2, .prose h3, .prose h4, .prose h5 {
+.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
   font-family: var(--font-serif-display);
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--fg-base);
   font-variation-settings: "opsz" 80;
+  text-wrap: balance;
 }
 .prose h2 {
   font-size: 1.85rem;
@@ -73,8 +74,13 @@
 
 /* ----- 段落 / 链接 ----- */
 .prose p { margin: 1rem 0; }
+.prose p,
+.prose blockquote,
+.prose li {
+  text-wrap: pretty;
+}
 .prose a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -83,7 +89,7 @@
 }
 .prose a:hover {
   text-decoration-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ----- 行内代码 / 代码块 ----- */
@@ -174,8 +180,9 @@
 }
 .prose hr::before {
   content: "✦";
+  content: "✦" / "";
   display: inline-block;
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-serif-display);
   font-size: 0.85rem;
   letter-spacing: 0.5em;
@@ -272,7 +279,7 @@
   background: var(--bg-deep);
   border: 1px solid var(--line);
   border-bottom-width: 2px;
-  border-radius: 0.3rem;
+  border-radius: 0.25rem;
   padding: 0.1em 0.45em;
   color: var(--fg-base);
 }
