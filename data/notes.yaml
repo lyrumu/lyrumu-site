@@ -56,7 +56,7 @@ items:
     image: "image/notes/不开TUN使用Antigravity+Gemini-App指南.png"
 
   - slug: Claude网页版稳定使用方法
-    image: "image/notes/Claude网页版稳定使用方法-v2.png"
+    image: "image/notes/Claude网页版稳定使用方法.png"
 
   - slug: 注册美区Apple-ID指南
     image: "image/notes/注册美区Apple-ID指南.png"
@@ -68,12 +68,12 @@ items:
     fallback_tag: ai
 
   - slug: codex-setup
-    image: "image/notes/codex-setup-paper.png"
+    image: "image/notes/codex-setup.png"
     icon: brain
     fallback_tag: codex
 
   - slug: for-agents
-    image: "image/notes/for-agent.webp"
+    image: "image/notes/for-agents.png"
     icon: brain
     fallback_tag: agent
 
