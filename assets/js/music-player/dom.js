@@ -9,20 +9,20 @@
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) {
-    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+    return Array.from((root || document).querySelectorAll(sel));
   }
 
   function fmtTime(sec) {
-    if (!isFinite(sec) || sec < 0) return '0:00';
-    var m = Math.floor(sec / 60);
-    var s = Math.floor(sec % 60);
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
     return m + ':' + (s < 10 ? '0' + s : s);
   }
 
   function normSrc(src) {
     if (!src) return '';
     try { return new URL(src, window.location.href).pathname; }
-    catch (e) { return src; }
+    catch (_err) { return src; }
   }
   // normSrc 用处：localStorage 里的 src 可能是绝对 URL，
   // 而模板 dataset.src 是相对路径，比较前必须统一成 pathname。
@@ -34,33 +34,33 @@
   function bindDom(playlistRoot, playerRoot) {
     if (!playlistRoot || !playerRoot) return null;
 
-    var items = $$('[data-track]', playlistRoot);
+    const items = $$('[data-track]', playlistRoot);
     if (!items.length) return null;
 
-    var audio = $('[data-role="audio"]', playerRoot);
-    var prev  = $('[data-role="prev"]', playerRoot);
-    var next  = $('[data-role="next"]', playerRoot);
-    var tog   = $('[data-role="toggle"]', playerRoot);
-    var cls   = $('[data-role="close"]', playerRoot);
+    const audio = $('[data-role="audio"]', playerRoot);
+    const prev  = $('[data-role="prev"]', playerRoot);
+    const next  = $('[data-role="next"]', playerRoot);
+    const tog   = $('[data-role="toggle"]', playerRoot);
+    const cls   = $('[data-role="close"]', playerRoot);
 
-    var coverEl  = $('[data-role="cover"]', playerRoot);
-    var titleEl  = $('[data-role="title"]', playerRoot);
-    var artistEl = $('[data-role="artist"]', playerRoot);
-    var curEl    = $('[data-role="current"]', playerRoot);
-    var durEl    = $('[data-role="duration"]', playerRoot);
-    var progEl   = $('[data-role="progress"]', playerRoot);
+    const coverEl  = $('[data-role="cover"]', playerRoot);
+    const titleEl  = $('[data-role="title"]', playerRoot);
+    const artistEl = $('[data-role="artist"]', playerRoot);
+    const curEl    = $('[data-role="current"]', playerRoot);
+    const durEl    = $('[data-role="duration"]', playerRoot);
+    const progEl   = $('[data-role="progress"]', playerRoot);
 
-    var modeBtn   = $('[data-role="mode"]', playlistRoot);
-    var modeLabel = $('[data-role="mode-label"]', playlistRoot);
-    var muteBtn   = $('[data-role="mute"]', playlistRoot);
-    var volSlider = $('[data-role="volume"]', playlistRoot);
-    var volLabel  = $('[data-role="volume-value"]', playlistRoot);
+    const modeBtn   = $('[data-role="mode"]', playlistRoot);
+    const modeLabel = $('[data-role="mode-label"]', playlistRoot);
+    const muteBtn   = $('[data-role="mute"]', playlistRoot);
+    const volSlider = $('[data-role="volume"]', playlistRoot);
+    const volLabel  = $('[data-role="volume-value"]', playlistRoot);
 
-    var required = {
+    const required = {
       audio: audio, prev: prev, next: next, toggle: tog,
       cover: coverEl, title: titleEl, progress: progEl
     };
-    var missing = Object.keys(required).filter(function (k) { return !required[k]; });
+    const missing = Object.keys(required).filter(function (k) { return !required[k]; });
     if (missing.length) {
       console.warn('[music-player] missing nodes: ' + missing.join(', '));
       return null;

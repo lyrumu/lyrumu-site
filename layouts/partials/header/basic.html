@@ -58,7 +58,7 @@
         <a
           href="{{ .URL }}"
           {{ if or (strings.HasPrefix .URL "http:" ) (strings.HasPrefix .URL "https:" ) }}
-            target="_blank"
+            target="_blank" rel="noopener noreferrer"
           {{ end }}
           class="flex items-center bf-icon-color-hover">
           {{ if .Pre }}
@@ -78,14 +78,15 @@
 {{ if .Site.Params.highlightCurrentMenuArea }}
   <script>
     (function () {
-      var mainmenu = document.querySelector(".main-menu");
+      'use strict';
+      const mainmenu = document.querySelector(".main-menu");
       if (!mainmenu) return;
 
-      var path = window.location.pathname;
-      var links = mainmenu.querySelectorAll('a[href="' + path + '"]');
+      const path = window.location.pathname;
+      const links = mainmenu.querySelectorAll('a[href="' + path + '"]');
 
       links.forEach(function (link) {
-        var targets = link.querySelectorAll("span");
+        const targets = link.querySelectorAll("span");
         targets.forEach(function (el) {
           el.classList.add("active");
         });

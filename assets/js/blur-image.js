@@ -7,29 +7,31 @@
    - 暴露 window.BlurImage.markLoaded(img) 供动态切换封面时调用
    --------------------------------------------------------------- */
 (function () {
+  "use strict";
+
   document.documentElement.classList.add("js-blurup");
 
   function markLoaded(img) {
-    var cur = img.currentSrc || img.src || "";
-    if (cur.indexOf("data:image") === 0) {
+    const cur = img.currentSrc || img.src || "";
+    if (cur.startsWith("data:image")) {
       // 有 srcset 时交给浏览器选图；没有时用 data-full-src 替换 LQIP。
       if (!img.getAttribute("srcset")) {
-        var full = img.getAttribute("data-full-src");
+        const full = img.getAttribute("data-full-src");
         if (full && img.src !== full) img.src = full;
       }
       return;
     }
     img.classList.add("is-loaded");
-    var wrapper = img.closest(".blur-img-wrapper");
+    const wrapper = img.closest(".blur-img-wrapper");
     if (wrapper) wrapper.classList.add("is-loaded");
     // DOCS 封面卡使用独立的背景容器。
-    var bg = img.closest(".cover-card__bg");
+    const bg = img.closest(".cover-card__bg");
     if (bg) bg.classList.add("is-loaded");
   }
 
   function markBroken(img) {
     img.classList.add("is-broken");
-    var wrapper = img.closest(".blur-img-wrapper");
+    const wrapper = img.closest(".blur-img-wrapper");
     if (wrapper) wrapper.classList.add("is-broken");
   }
 
@@ -39,9 +41,9 @@
       img.addEventListener("error", function () {
         markBroken(img);
         // DOCS 卡片兼容：显示图标降级
-        var card = img.closest(".article-link--cover-card");
+        const card = img.closest(".article-link--cover-card");
         if (card) {
-          var fb = card.querySelector(".cover-card__icon-fallback");
+          const fb = card.querySelector(".cover-card__icon-fallback");
           if (fb) fb.removeAttribute("hidden");
         }
       });

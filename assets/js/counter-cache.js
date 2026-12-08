@@ -6,31 +6,37 @@
    - 缓存揭示使用内联样式；Firebase 实时值到达并清除加载类后仍正常显示。
    --------------------------------------------------------------- */
 (function () {
-  var KEY = "counter-cache:v2";
-  var MAX = 1000;
-  var SELECTOR = "[id^='views_'], [id^='likes_']";
+  "use strict";
 
-  var cache = (function () {
+  const KEY = "counter-cache:v2";
+  const MAX = 1000;
+  const SELECTOR = "[id^='views_'], [id^='likes_']";
+
+  const cache = (function () {
     try {
-      var parsed = JSON.parse(localStorage.getItem(KEY));
+      const parsed = JSON.parse(localStorage.getItem(KEY));
       return parsed && typeof parsed === "object" ? parsed : {};
-    } catch (e) { return {}; }
+    } catch (_err) {
+      return {};
+    }
   })();
 
   function persist() {
     try {
-      var keys = Object.keys(cache);
+      const keys = Object.keys(cache);
       // 超出上限时丢弃最早写入的条目（对象键按插入顺序）。
-      for (var i = 0; i < keys.length - MAX; i++) delete cache[keys[i]];
+      for (let i = 0; i < keys.length - MAX; i++) delete cache[keys[i]];
       localStorage.setItem(KEY, JSON.stringify(cache));
-    } catch (e) {}
+    } catch (_err) {
+      // 隐私模式或存储配额已满时静默降级
+    }
   }
 
   // 读出节点上的实时数字；占位文案（loading / ···）返回 null。
   function number(node) {
-    var text = (node && node.textContent.trim()) || "";
+    const text = (node && node.textContent.trim()) || "";
     if (!/^(\d+|\d{1,3}(,\d{3})+)$/.test(text)) return null;
-    var value = Number(text.replace(/,/g, ""));
+    const value = Number(text.replace(/,/g, ""));
     return Number.isSafeInteger(value) ? value : null;
   }
 
@@ -39,19 +45,19 @@
   }
 
   function get(node) {
-    var value = node && cache[node.id];
+    const value = node && cache[node.id];
     return Number.isSafeInteger(value) ? value : null;
   }
 
   function store(node) {
-    var value = number(node);
+    const value = number(node);
     if (value === null || !node.id || cache[node.id] === value) return;
     cache[node.id] = value;
     persist();
   }
 
   function reveal(node) {
-    var value = get(node);
+    const value = get(node);
     if (value === null || (number(node) !== null && !node._counterCached)) return;
     node._counterCached = true;
     node.textContent = format(value);
@@ -63,7 +69,7 @@
   }
 
   function init() {
-    var nodes = Array.prototype.slice.call(document.querySelectorAll(SELECTOR));
+    const nodes = Array.from(document.querySelectorAll(SELECTOR));
     nodes.forEach(function (node) {
       if (!node.id) return;
       node._counterCached = node.dataset.counterCached === "true";

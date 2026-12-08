@@ -22,7 +22,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 
-let app, db, auth, oids;
+let db, auth, oids;
 try {
   const configEl = document.getElementById("firebase-config");
   if (!configEl?.textContent) {
@@ -30,7 +30,7 @@ try {
   }
 
   const data = JSON.parse(configEl.textContent);
-  app = initializeApp(data.config);
+  const app = initializeApp(data.config);
 
   oids = {
     views: configEl.getAttribute("data-views"),
@@ -76,16 +76,20 @@ function updateDisplay(collection, nodeId) {
   );
 }
 
-async function recordView(id) {
-  if (!id || localStorage.getItem(id)) return;
+async function recordView(viewId) {
+  if (!viewId || localStorage.getItem(viewId)) return;
 
   try {
-    const ref = doc(db, "views", id);
+    const ref = doc(db, "views", viewId);
     const snap = await getDoc(ref);
 
-    snap.exists() ? await updateDoc(ref, { views: increment(1) }) : await setDoc(ref, { views: 1 });
+    if (snap.exists()) {
+      await updateDoc(ref, { views: increment(1) });
+    } else {
+      await setDoc(ref, { views: 1 });
+    }
 
-    localStorage.setItem(id, true);
+    localStorage.setItem(viewId, true);
   } catch (e) {
     console.error("Record view operation failed:", e.message);
   }
@@ -115,16 +119,26 @@ async function toggleLike(add) {
     const snap = await getDoc(ref);
 
     liked = add;
-    add ? localStorage.setItem(id_likes, true) : localStorage.removeItem(id_likes);
+    if (add) {
+      localStorage.setItem(id_likes, true);
+    } else {
+      localStorage.removeItem(id_likes);
+    }
     updateButton(add);
 
-    snap.exists()
-      ? await updateDoc(ref, { likes: increment(add ? 1 : -1) })
-      : await setDoc(ref, { likes: add ? 1 : 0 });
+    if (snap.exists()) {
+      await updateDoc(ref, { likes: increment(add ? 1 : -1) });
+    } else {
+      await setDoc(ref, { likes: add ? 1 : 0 });
+    }
   } catch (e) {
     console.error("Like operation failed:", e.message);
     liked = !add;
-    add ? localStorage.removeItem(id_likes) : localStorage.setItem(id_likes, true);
+    if (add) {
+      localStorage.removeItem(id_likes);
+    } else {
+      localStorage.setItem(id_likes, true);
+    }
     updateButton(!add);
   }
 }

@@ -125,9 +125,9 @@
 */}}
 <script>
 (function () {
-  var toast = document.getElementById('copy-toast');
-  var toastText = toast ? toast.querySelector('.copy-toast-text') : null;
-  var toastTimer = null;
+  const toast = document.getElementById('copy-toast');
+  const toastText = toast ? toast.querySelector('.copy-toast-text') : null;
+  let toastTimer = null;
 
   function showToast(text) {
     if (!toast || !toastText) return;
@@ -139,12 +139,12 @@
     }, 2400);
   }
 
-  var links = document.querySelectorAll('a[data-contact-b64]');
+  const links = document.querySelectorAll('a[data-contact-b64]');
   links.forEach(function (el) {
     try {
-      var decoded = atob(el.getAttribute('data-contact-b64'));
-      var platform = el.getAttribute('data-contact-platform');
-      var href = '#';
+      const decoded = atob(el.getAttribute('data-contact-b64'));
+      const platform = el.getAttribute('data-contact-platform');
+      let href = '#';
       if (platform === 'gmail') {
         // Gmail 支持 URL 预填收件人，直接拼 compose URL
         href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(decoded);
@@ -177,7 +177,7 @@
     }
   });
 
-  var wechat = document.querySelector('.about-contact-wechat');
+  const wechat = document.querySelector('.about-contact-wechat');
   if (wechat) {
     document.addEventListener('click', function (event) {
       if (wechat.open && !wechat.contains(event.target)) {

@@ -28,8 +28,12 @@
     container = document.createElement('div');
     container.className = 'custom-cursor';
     container.setAttribute('aria-hidden', 'true');
-    container.innerHTML =
-      '<div class="cursor-ring-wrapper"><div class="cursor-ring"></div></div>';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'cursor-ring-wrapper';
+    const ring = document.createElement('div');
+    ring.className = 'cursor-ring';
+    wrapper.appendChild(ring);
+    container.appendChild(wrapper);
     document.body.appendChild(container);
   }
 

@@ -103,7 +103,7 @@
         （若去掉 head 里的 defer，此包裹也可去掉恢复同步调用）
       */
       document.addEventListener("DOMContentLoaded", function () {
-        var zoomImages = document.querySelectorAll("img:not(.nozoom)");
+        const zoomImages = document.querySelectorAll("img:not(.nozoom)");
 
         zoomImages.forEach(function (image) {
           image.addEventListener("click", function (event) {
@@ -111,10 +111,10 @@
           });
 
           image.addEventListener("medium-zoom:open", function () {
-            var loadedSrc = image.currentSrc || image.src;
+            const loadedSrc = image.currentSrc || image.src;
             if (!loadedSrc) return;
 
-            var attributes = ["src", "srcset", "sizes", "data-zoom-src"].map(function (name) {
+            const attributes = ["src", "srcset", "sizes", "data-zoom-src"].map(function (name) {
               return [name, image.getAttribute(name)];
             });
 

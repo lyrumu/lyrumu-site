@@ -7,22 +7,10 @@
 (function (global) {
   'use strict';
 
-  var MODES = ['list', 'one', 'shuffle'];
+  const MODES = ['list', 'one', 'shuffle'];
 
   // 随机播放时的历史记录长度（避免连续重复的曲目数）
-  var SHUFFLE_HISTORY_SIZE = 5;
-
-  /**
-   * Fisher-Yates 洗牌算法（纯随机，不含历史排除）
-   */
-  function shuffle(indices) {
-    var arr = indices.slice();
-    for (var i = arr.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
-    }
-    return arr;
-  }
+  const SHUFFLE_HISTORY_SIZE = 5;
 
   /**
    * 增强随机选择：从可用曲目中随机选一首，排除 recentHistory 中的曲目
@@ -30,20 +18,10 @@
    * - 排除历史后没有候选时，退回全部可用曲目中随机选择
    */
   function smartShufflePick(enabled, recentHistory) {
-    // 过滤掉最近播放过的曲目
-    var historySet = {};
-    for (var k = 0; k < recentHistory.length; k++) {
-      historySet[recentHistory[k]] = true;
-    }
-    var candidates = [];
-    for (var i = 0; i < enabled.length; i++) {
-      if (!historySet[enabled[i]]) {
-        candidates.push(enabled[i]);
-      }
-    }
+    const historySet = new Set(recentHistory);
+    let candidates = enabled.filter(function (idx) { return !historySet.has(idx); });
     // 如果候选池空了（曲目太少），用全部可用曲目
     if (!candidates.length) candidates = enabled;
-    // 从候选池随机选一首
     return candidates[Math.floor(Math.random() * candidates.length)];
   }
 
@@ -51,8 +29,8 @@
    * enabledIndices(items) — 过滤掉 is-disabled 的曲目下标。
    */
   function enabledIndices(items) {
-    var out = [];
-    for (var i = 0; i < items.length; i++) {
+    const out = [];
+    for (let i = 0; i < items.length; i++) {
       if (!items[i].classList.contains('is-disabled')) out.push(i);
     }
     return out;
@@ -60,7 +38,7 @@
 
   function createStore(items, initial) {
     initial = initial || {};
-    var state = {
+    const state = {
       items: items,
       curIndex: -1,
       mode: initial.mode || 'list',
@@ -72,7 +50,7 @@
       state.curIndex = i;
       // 移除该曲的旧历史；下一次切歌时再将当前曲加入历史。
       if (state.mode === 'shuffle') {
-        var hPos = state.recentHistory.indexOf(i);
+        const hPos = state.recentHistory.indexOf(i);
         if (hPos >= 0) state.recentHistory.splice(hPos, 1);
       }
       return true;
@@ -80,7 +58,7 @@
 
     function current() {
       if (state.curIndex < 0) return null;
-      var el = items[state.curIndex];
+      const el = items[state.curIndex];
       if (!el) return null;
       return {
         index: state.curIndex,
@@ -97,7 +75,7 @@
     }
 
     function cycleMode() {
-      var idx = MODES.indexOf(state.mode);
+      const idx = MODES.indexOf(state.mode);
       state.mode = MODES[(idx + 1) % MODES.length];
       if (state.mode === 'shuffle') {
         // 进入/切换到 shuffle 模式：重置历史，确保全新开始
@@ -107,7 +85,7 @@
     }
 
     function _step(delta) {
-      var enabled = enabledIndices(items);
+      const enabled = enabledIndices(items);
       if (!enabled.length) return -1;
       if (state.mode === 'shuffle') {
         // 增强随机模式：记录当前曲到历史，再选下一曲
@@ -124,9 +102,9 @@
         state.curIndex = enabled[0];
         return state.curIndex;
       }
-      var pos = enabled.indexOf(state.curIndex);
+      const pos = enabled.indexOf(state.curIndex);
       if (pos < 0) { state.curIndex = enabled[0]; return state.curIndex; }
-      var nextPos = (pos + (delta > 0 ? 1 : -1) + enabled.length) % enabled.length;
+      const nextPos = (pos + (delta > 0 ? 1 : -1) + enabled.length) % enabled.length;
       state.curIndex = enabled[nextPos];
       return state.curIndex;
     }
@@ -139,11 +117,11 @@
      * 在增强随机模式下，模拟 next() 的历史行为来预测下一曲
      */
     function peekNext() {
-      var enabled = enabledIndices(items);
+      const enabled = enabledIndices(items);
       if (!enabled.length) return -1;
       if (state.mode === 'shuffle') {
         // 模拟 next() 会产生的历史：把当前曲加入历史
-        var simHistory = state.recentHistory.slice();
+        const simHistory = state.recentHistory.slice();
         if (state.curIndex >= 0) {
           simHistory.push(state.curIndex);
           if (simHistory.length > SHUFFLE_HISTORY_SIZE) simHistory.shift();
@@ -151,18 +129,18 @@
         return smartShufflePick(enabled, simHistory);
       }
       if (state.curIndex < 0) return enabled[0];
-      var pos = enabled.indexOf(state.curIndex);
+      const pos = enabled.indexOf(state.curIndex);
       if (pos < 0) return enabled[0];
       return enabled[(pos + 1 + enabled.length) % enabled.length];
     }
 
     function peekPrev() {
-      var enabled = enabledIndices(items);
+      const enabled = enabledIndices(items);
       if (!enabled.length) return -1;
       // prev 语义：当前曲已播 > 3s 时回到开头（由 controller 判断）
       // peek 只做最简单预测
       if (state.curIndex < 0) return enabled[enabled.length - 1];
-      var pos = enabled.indexOf(state.curIndex);
+      const pos = enabled.indexOf(state.curIndex);
       if (pos < 0) return enabled[enabled.length - 1];
       return enabled[(pos - 1 + enabled.length) % enabled.length];
     }

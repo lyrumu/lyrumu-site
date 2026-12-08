@@ -29,21 +29,21 @@
    * 钩子统一清理（避免散落 setTimeout 与 Promise 兜底逻辑分裂）。
    */
   function toggleTheme() {
-    var html = document.documentElement;
+    const html = document.documentElement;
 
     // 浅色 → 深色：vt-up（右下 → 左上）；深色 → 浅色：vt-down（左上 → 右下）
-    var goingDark = !html.classList.contains("dark");
+    const goingDark = !html.classList.contains("dark");
     html.classList.add(goingDark ? "vt-up" : "vt-down");
 
     html.classList.toggle("dark");
 
-    var targetAppearance = window.getTargetAppearance
+    const targetAppearance = window.getTargetAppearance
       ? window.getTargetAppearance()
       : (html.classList.contains("dark") ? "dark" : "light");
 
     try {
       localStorage.setItem("appearance", targetAppearance);
-    } catch (e) {
+    } catch (_err) {
       // private mode 等场景 localStorage 不可用，静默忽略
     }
 
@@ -69,11 +69,11 @@
       return;
     }
 
-    var transition = document.startViewTransition(toggleTheme);
+    const transition = document.startViewTransition(toggleTheme);
 
     // finished 在动画正常完成 / 异常 / 被新 transition 替换时都会 resolve/catch
     transition.finished
-      .catch(function () {})
+      .catch(function () { /* 动画被中断或取消时仍需在 finally 中清理状态 */ })
       .finally(function () {
         document.documentElement.classList.remove("vt-up", "vt-down");
         transitioning = false;
@@ -86,7 +86,7 @@
    *   - stopImmediatePropagation 阻止 appearance.js 收到事件，避免双 toggle
    */
   function captureSwitcher(id) {
-    var btn = document.getElementById(id);
+    const btn = document.getElementById(id);
     if (!btn) return;
 
     btn.addEventListener(

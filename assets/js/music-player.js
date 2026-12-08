@@ -9,23 +9,23 @@
   'use strict';
 
   function init() {
-    var MP = window.MusicPlayer;
+    const MP = window.MusicPlayer;
     if (!MP || !MP.dom || !MP.store || !MP.view || !MP.storage || !MP.controller) {
       console.warn('[music-player] module not loaded');
       return;
     }
 
-    var playlistRoot = document.querySelector('[data-music-playlist]');
-    var playerRoot   = document.querySelector('[data-music-player]');
+    const playlistRoot = document.querySelector('[data-music-playlist]');
+    const playerRoot   = document.querySelector('[data-music-player]');
     if (!playlistRoot || !playerRoot) return;
 
-    var dom = MP.dom.bind(playlistRoot, playerRoot);
+    const dom = MP.dom.bind(playlistRoot, playerRoot);
     if (!dom) return;
 
-    var initialMode = MP.storage.readMode();
-    var store = MP.store.create(dom.items, { mode: initialMode });
-    var view  = MP.view.create(dom);
-    var controller = MP.controller.create({
+    const initialMode = MP.storage.readMode();
+    const store = MP.store.create(dom.items, { mode: initialMode });
+    const view  = MP.view.create(dom);
+    const controller = MP.controller.create({
       dom: dom,
       store: store,
       view: view,

@@ -14,18 +14,16 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    var nodes = document.querySelectorAll('[data-site-days]');
-
-    Array.prototype.forEach.call(nodes, function (node) {
-      var raw = node.getAttribute('data-launch-date');
+    document.querySelectorAll('[data-site-days]').forEach(function (node) {
+      const raw = node.getAttribute('data-launch-date');
       if (!raw) return;
 
-      var start = new Date(raw + 'T00:00:00');
+      const start = new Date(raw + 'T00:00:00');
       if (Number.isNaN(start.getTime())) return;
 
-      var today = new Date();
-      var diffMs = toUtcDay(today) - toUtcDay(start);
-      var days = Math.floor(diffMs / 86400000) + 1;
+      const today = new Date();
+      const diffMs = toUtcDay(today) - toUtcDay(start);
+      const days = Math.floor(diffMs / 86400000) + 1;
 
       if (days > 0) {
         node.textContent = String(days);

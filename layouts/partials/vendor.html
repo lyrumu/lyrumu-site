@@ -197,7 +197,7 @@
   <script>
     (function () {
       function load() {
-        var s = document.createElement("script");
+        const s = document.createElement("script");
         s.type = "module";
         s.src = "{{ $firebase.RelPermalink }}";
         s.integrity = "{{ $firebase.Data.Integrity }}";

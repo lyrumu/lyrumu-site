@@ -5,7 +5,9 @@ Run: python3 -B tests/repo_lint.py
 
 from __future__ import annotations
 
+import ast
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -209,6 +211,71 @@ def check_music_yaml(errors: list[str]) -> None:
                 errors.append(f"data/music.yaml:{idx} unsupported link label {label!r}; allowed: {sorted(ALLOWED_MUSIC_LINK_LABELS)}")
 
 
+def strip_js_comments_and_strings(text: str) -> str:
+    """Strip JS comments and string literals to avoid false positives in lint regexes."""
+    pattern = re.compile(
+        r"//[^\n]*"
+        r"|/\*.*?\*/"
+        r"|'(?:\\.|[^'\\])*'"
+        r'|"(?:\\.|[^"\\])*"'
+        r"|`(?:\\.|[^`\\])*`",
+        flags=re.S,
+    )
+    return pattern.sub(" ", text)
+
+
+def check_js(errors: list[str]) -> None:
+    js_files = sorted(
+        list((ROOT / "assets" / "js").rglob("*.js"))
+        + list((ROOT / "tools").rglob("*.mjs"))
+    )
+    node_bin = shutil.which("node")
+    for path in js_files:
+        rel = path.relative_to(ROOT)
+        if node_bin:
+            res = subprocess.run(
+                [node_bin, "--check", str(path)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if res.returncode != 0:
+                errors.append(f"JS syntax error in {rel}: {res.stderr.strip()}")
+
+        raw = path.read_text(encoding="utf-8")
+        code = strip_js_comments_and_strings(raw)
+        if re.search(r"\bvar\b", code):
+            errors.append(f"Forbidden 'var' declaration (use const/let) in {rel}")
+        if re.search(r"(?<![=!])==(?!=)|!(?!=)=(?!=)", code):
+            errors.append(f"Forbidden loose equality (== or !=) in {rel}")
+        if re.search(r"\.innerHTML\s*=", code):
+            errors.append(f"Forbidden '.innerHTML =' assignment (use safe DOM APIs) in {rel}")
+
+
+def check_layouts(errors: list[str]) -> None:
+    anchor_re = re.compile(r"<a\b[^>]*target=[\"']_blank[\"'][^>]*>", flags=re.S)
+    script_re = re.compile(r"<script\b[^>]*>(.*?)</script>", flags=re.S)
+    for path in sorted((ROOT / "layouts").rglob("*.html")):
+        rel = path.relative_to(ROOT)
+        text = path.read_text(encoding="utf-8")
+        for match in anchor_re.finditer(text):
+            if "noopener" not in match.group(0):
+                errors.append(f"target='_blank' without rel='noopener' in {rel}")
+        for match in script_re.finditer(text):
+            script_code = strip_js_comments_and_strings(match.group(1))
+            if re.search(r"\bvar\b", script_code):
+                errors.append(f"Forbidden 'var' in inline <script> in {rel}")
+
+
+def check_python(errors: list[str]) -> None:
+    for path in sorted((ROOT / "tests").glob("*.py")):
+        rel = path.relative_to(ROOT)
+        try:
+            ast.parse(path.read_text(encoding="utf-8"), filename=str(rel))
+        except SyntaxError as exc:
+            errors.append(f"Python syntax error in {rel}: {exc}")
+
+
 def check_readonly_dirs(errors: list[str]) -> None:
     try:
         res = subprocess.run(
@@ -227,6 +294,9 @@ def check_readonly_dirs(errors: list[str]) -> None:
 def main() -> int:
     errors: list[str] = []
     check_css(errors)
+    check_js(errors)
+    check_layouts(errors)
+    check_python(errors)
     check_hugo_toml(errors)
     check_notes(errors)
     check_notes_yaml(errors)
@@ -237,7 +307,7 @@ def main() -> int:
         for err in errors:
             print(f" - {err}")
         return 1
-    print("PASS: repo_lint checks passed (CSS, hugo.toml, notes front matter/images, music.yaml, read-only guards).")
+    print("PASS: repo_lint checks passed (CSS, JS, layouts, Python, hugo.toml, notes, music.yaml, read-only guards).")
     return 0
 
 

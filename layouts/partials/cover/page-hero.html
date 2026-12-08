@@ -78,7 +78,8 @@
 
 <script>
   (function () {
-    var hero = document.querySelector('.page-hero:not(.is-ready)');
+    'use strict';
+    const hero = document.querySelector('.page-hero:not(.is-ready)');
     if (!hero) return;
     requestAnimationFrame(function () {
       if (window.Splitting) {

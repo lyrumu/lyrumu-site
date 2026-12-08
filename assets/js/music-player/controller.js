@@ -10,33 +10,34 @@
   'use strict';
 
   function createController(opts) {
-    var dom = opts.dom;
-    var store = opts.store;
-    var view = opts.view;
-    var storage = opts.storage;
-    var audio = dom.audio;
+    const dom = opts.dom;
+    const store = opts.store;
+    const view = opts.view;
+    const storage = opts.storage;
+    const audio = dom.audio;
 
-    var volume = storage.readVolume(0.8);
-    var isMuted = false;
-    var prevVol = volume;
+    let volume = storage.readVolume(0.8);
+    let isMuted = false;
+    let prevVol = volume;
 
     // 预取用的隐藏 audio：浏览器对 src 的 Range 请求会进磁盘缓存，
     // 切到对应曲目时直接从缓存读，几乎瞬时
-    var prebuffer = document.createElement('audio');
+    const prebuffer = document.createElement('audio');
     prebuffer.preload = 'auto';
     prebuffer.hidden = true;
     // 放进 player 根节点外（避免被 view 的 class 操作影响）
     document.body.appendChild(prebuffer);
 
     // ========== 分页加载逻辑 ==========
-    var pageSize = parseInt(dom.playlistRoot.dataset.pageSize, 10) || 7;
-    var total = parseInt(dom.playlistRoot.dataset.total, 10) || dom.items.length;
-    var currentLoaded = pageSize;
-    var loadMoreBtn = dom.playlistRoot.querySelector('[data-role="load-more"]');
-    var loadMoreCount = dom.playlistRoot.querySelector('[data-role="load-more-count"]');
+    const pageSize = parseInt(dom.playlistRoot.dataset.pageSize, 10) || 7;
+    const total = parseInt(dom.playlistRoot.dataset.total, 10) || dom.items.length;
+    let currentLoaded = pageSize;
+    const loadMoreBtn = dom.playlistRoot.querySelector('[data-role="load-more"]');
+    const loadMoreCount = dom.playlistRoot.querySelector('[data-role="load-more-count"]');
 
     function updateLoadMoreBtn() {
-      var remaining = total - currentLoaded;
+      if (!loadMoreBtn || !loadMoreCount) return;
+      const remaining = total - currentLoaded;
       if (remaining <= 0) {
         loadMoreBtn.hidden = true;
         return;
@@ -46,8 +47,8 @@
     }
 
     function loadMore() {
-      var count = 0;
-      for (var i = currentLoaded; i < Math.min(currentLoaded + pageSize, total); i++) {
+      let count = 0;
+      for (let i = currentLoaded; i < Math.min(currentLoaded + pageSize, total); i++) {
         dom.items[i].classList.add('is-revealed');
         dom.items[i].hidden = false;
         count++;
@@ -58,17 +59,17 @@
 
     function prefetchNext() {
       // 用 peekNext 只读不写，避免破坏 store 状态
-      var idx = store.peekNext();
+      const idx = store.peekNext();
       if (idx < 0) return;
-      var src = dom.items[idx].dataset.src;
+      const src = dom.items[idx].dataset.src;
       if (!src) return;
-      var abs = src;
-      try { abs = new URL(src, window.location.href).href; } catch (e) {}
+      let abs = src;
+      try { abs = new URL(src, window.location.href).href; } catch (_err) { /* 非法 URL 时回退原始 src */ }
       if (prebuffer.src !== abs) prebuffer.src = abs;
     }
 
     function snapshotForStorage() {
-      var cur = store.current();
+      const cur = store.current();
       return {
         index: cur ? cur.index : -1,
         time:  audio.currentTime || 0,
@@ -78,14 +79,14 @@
     }
 
     function saveState() {
-      var cur = store.current();
+      const cur = store.current();
       if (!cur) return;
       storage.writeState(snapshotForStorage());
     }
 
     function loadIndex(i, autoplay) {
       if (!store.select(i)) return;
-      var track = store.current();
+      const track = store.current();
       view.renderTrack(track, track.duration);
       view.show();
       view.highlight(store.snapshot().index);
@@ -95,7 +96,7 @@
       audio.src = track.src;
       audio.addEventListener('loadedmetadata', function once() {
         audio.removeEventListener('loadedmetadata', once);
-        if (isFinite(audio.duration)) {
+        if (Number.isFinite(audio.duration)) {
           view.setProgress(audio.currentTime, audio.duration, track.duration);
         }
       });
@@ -125,7 +126,7 @@
     }
 
     function play() {
-      var snap = store.snapshot();
+      const snap = store.snapshot();
       if (snap.index < 0 && dom.items.length) {
         loadIndex(store.next(), true);
         return;
@@ -133,7 +134,7 @@
       audio.play().then(function () {
         view.setPlaying(true);
         saveState();
-      }).catch(function () {});
+      }).catch(function () { /* 浏览器拦截自动播放时保持暂停状态 */ });
     }
 
     function pause() {
@@ -144,7 +145,7 @@
     function toggle() { audio.paused ? play() : pause(); }
 
     function next() {
-      var i = store.next();
+      const i = store.next();
       if (i >= 0) loadIndex(i, true);
     }
 
@@ -152,7 +153,7 @@
     // —— 这条规则与 macOS Music / Spotify 的"上一首"一致，区分"重听本曲"和"切到上一首"
     function prev() {
       if (audio.currentTime > 3) { audio.currentTime = 0; return; }
-      var i = store.prev();
+      const i = store.prev();
       if (i >= 0) loadIndex(i, true);
     }
 
@@ -177,13 +178,13 @@
     }
 
     function cycleMode() {
-      var mode = store.cycleMode();
+      const mode = store.cycleMode();
       view.renderMode(mode);
       storage.writeMode(mode);
     }
 
     function onProgressInput() {
-      if (!isFinite(audio.duration)) return;
+      if (!Number.isFinite(audio.duration)) return;
       audio.currentTime = (dom.sliders.progress.value / 1000) * audio.duration;
       view.setProgress(audio.currentTime, audio.duration);
     }
@@ -197,7 +198,7 @@
     function onEnded() {
       if (store.mode() === 'one') {
         audio.currentTime = 0;
-        audio.play().catch(function () {});
+        audio.play().catch(function () { /* 忽略自动重播被拦截 */ });
       } else {
         next();
       }
@@ -206,7 +207,7 @@
     // MEDIA_ERR_ABORTED (code=1) = 用户主动 abort（切歌、暂停触发的取消请求），不是真错误
     // 其他错误尝试下一曲；当前没有连续失败次数上限。
     function onAudioError() {
-      var code = audio.error && audio.error.code;
+      const code = audio.error && audio.error.code;
       if (code === 1) return;
       console.warn('[music-player] audio load error (code=' + code + '), skipping to next');
       next();
@@ -216,7 +217,7 @@
       // 点击下载按钮 / 音乐外链时不切歌（事件冒泡时拦截，让 a 标签默认行为触发新标签页）
       if (e && e.target && e.target.closest('.music-item-download, .music-item-link')) return;
       // 没有 src 的占位项不响应
-      var el = dom.items[i];
+      const el = dom.items[i];
       if (el && el.classList.contains('is-disabled')) return;
       // 点击当前曲 = 切换播放/暂停（而不是重新从头开始）
       if (i === store.snapshot().index) { toggle(); return; }
@@ -230,10 +231,10 @@
     }
 
     // 键盘快捷键：Space 切播放、Shift+← / Shift+→ 切歌。
-// 在 INPUT/TEXTAREA/contenteditable 里输入时放行，避免吞掉用户输入。
-// 故意不限制焦点必须在播放器内 —— 与原行为一致（用户已习惯全站快捷键）。
-function onKey(e) {
-      var t = e.target;
+    // 在 INPUT/TEXTAREA/contenteditable 里输入时放行，避免吞掉用户输入。
+    // 故意不限制焦点必须在播放器内 —— 与原行为一致（用户已习惯全站快捷键）。
+    function onKey(e) {
+      const t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if (e.code === 'Space') { e.preventDefault(); toggle(); }
       else if (e.key === 'ArrowRight' && e.shiftKey) { e.preventDefault(); next(); }
@@ -266,10 +267,10 @@ function onKey(e) {
           return;
         }
         // 歌曲项点击
-        var item = e.target.closest('[data-track]');
+        const item = e.target.closest('[data-track]');
         if (item) {
-          var idx = parseInt(item.dataset.index, 10);
-          if (!isNaN(idx)) onItemClick(idx, e);
+          const idx = parseInt(item.dataset.index, 10);
+          if (!Number.isNaN(idx)) onItemClick(idx, e);
         }
       });
 
@@ -283,44 +284,41 @@ function onKey(e) {
 
       // ========== 初始化分页状态 ==========
       // 初始只显示第一页
-      for (var i = 0; i < dom.items.length; i++) {
-        if (i >= pageSize) {
-          dom.items[i].classList.add('is-revealed');
-          dom.items[i].hidden = true;
-        } else {
-          dom.items[i].classList.add('is-revealed');
-          dom.items[i].hidden = false;
-        }
+      for (let i = 0; i < dom.items.length; i++) {
+        dom.items[i].classList.add('is-revealed');
+        dom.items[i].hidden = i >= pageSize;
       }
       updateLoadMoreBtn();
     }
 
     // 恢复上次播放位置：按 src 匹配（而不是按 index）—— 歌单顺序变了也不会错播。
-// loadedmetadata 事件分两段：loadIndex() 自己监听一次拿真实时长；restore 也可能
-// 监听一次恢复 currentTime。两段互不冲突，因为 once() 会自摘除。
-function restore() {
-      var saved = storage.readState();
+    // loadedmetadata 事件分两段：loadIndex() 自己监听一次拿真实时长；restore 也可能
+    // 监听一次恢复 currentTime。两段互不冲突，因为 once() 会自摘除。
+    function restore() {
+      const saved = storage.readState();
       if (!saved || !saved.src) return false;
-      var savedSrc = global.MusicPlayer.dom.normSrc(saved.src);
-      var items = dom.items;
-      for (var i = 0; i < items.length; i++) {
+      const savedSrc = global.MusicPlayer.dom.normSrc(saved.src);
+      const items = dom.items;
+
+      function applySavedState() {
+        if (Number.isFinite(saved.time)) audio.currentTime = saved.time;
+        view.setProgress(audio.currentTime, audio.duration);
+        if (saved.playing) {
+          audio.play().then(function () {
+            view.setPlaying(true);
+            saveState();
+          }).catch(function () { /* 恢复自动播放被拦截时保持暂停 */ });
+        }
+      }
+
+      for (let i = 0; i < items.length; i++) {
         if (global.MusicPlayer.dom.normSrc(items[i].dataset.src) === savedSrc) {
           loadIndex(i, false);
-          function apply() {
-            if (isFinite(saved.time)) audio.currentTime = saved.time;
-            view.setProgress(audio.currentTime, audio.duration);
-            if (saved.playing) {
-              audio.play().then(function () {
-                view.setPlaying(true);
-                saveState();
-              }).catch(function () {});
-            }
-          }
-          if (audio.readyState >= 1) apply();
+          if (audio.readyState >= 1) applySavedState();
           else {
             audio.addEventListener('loadedmetadata', function onceR() {
               audio.removeEventListener('loadedmetadata', onceR);
-              apply();
+              applySavedState();
             });
           }
           return true;

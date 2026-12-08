@@ -59,13 +59,13 @@ window.addEventListener("load", function () {
   (function () {
     function isEditable(el) {
       if (!el) return false;
-      var tag = el.tagName;
+      const tag = el.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
       if (el.isContentEditable) return true;
       return false;
     }
     function openSearch() {
-      var btn = document.getElementById("search-button")
+      const btn = document.getElementById("search-button")
              || document.getElementById("search-button-mobile");
       if (btn) btn.click();
     }
@@ -87,20 +87,20 @@ window.addEventListener("load", function () {
   })();
   // ---------- reveal (replaces AOS for [data-aos] elements) ----------
   if ("IntersectionObserver" in window) {
-    var revealEls = document.querySelectorAll("[data-aos]");
+    const revealEls = document.querySelectorAll("[data-aos]");
     if (revealEls.length) {
-      var reduceMotion = window.matchMedia &&
+      const reduceMotion = window.matchMedia &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var revealObserver = new IntersectionObserver(function (entries) {
+      const revealObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           if (e.isIntersecting) {
-            var el = e.target;
+            const el = e.target;
             if (reduceMotion) {
               el.classList.add("aos-animate");
               revealObserver.unobserve(el);
               return;
             }
-            var delay = parseInt(el.getAttribute("data-aos-delay") || "0", 10);
+            const delay = parseInt(el.getAttribute("data-aos-delay") || "0", 10);
             if (delay) el.style.transitionDelay = delay + "ms";
             el.classList.add("aos-animate");
             revealObserver.unobserve(el);

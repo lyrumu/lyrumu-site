@@ -13,20 +13,20 @@
 (function () {
   "use strict";
 
-  var root = document.querySelector(".gh-contrib");
+  const root = document.querySelector(".gh-contrib");
   if (!root) return;
 
-  var user = root.getAttribute("data-user") || "lyrumu";
-  var API = "https://github-contributions-api.jogruber.de/v4/" + user + "?y=all";
-  var CACHE_KEY = "github-contributions:" + user;
-  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const user = root.getAttribute("data-user") || "lyrumu";
+  const API = "https://github-contributions-api.jogruber.de/v4/" + user + "?y=all";
+  const CACHE_KEY = "github-contributions:" + user;
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   try {
-    var cached = JSON.parse(localStorage.getItem(CACHE_KEY));
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
     if (cached) render(cached);
-  } catch (err) {
+  } catch (_err) {
     // localStorage 被禁用或缓存损坏时继续走网络请求
   }
 
@@ -40,7 +40,7 @@
       if (!render(data)) throw new Error("Invalid contribution data");
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-      } catch (err) {
+      } catch (_err) {
         // 缓存不可用不影响当前页面
       }
     })
@@ -56,17 +56,17 @@
     });
 
   function render(data) {
-    var totals = data.total || {};
-    var days = (data.contributions || []).slice().sort(function (a, b) {
+    const totals = data.total || {};
+    const days = (data.contributions || []).slice().sort(function (a, b) {
       return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
     });
-    var years = Object.keys(totals)
+    const years = Object.keys(totals)
       .map(Number)
       .sort(function (a, b) { return b - a; }); // 新年份在前
     if (!years.length || !days.length) return false;
 
-    var currentYear = new Date().getFullYear();
-    var selected = years.indexOf(currentYear) !== -1 ? currentYear : years[0];
+    const currentYear = new Date().getFullYear();
+    const selected = years.includes(currentYear) ? currentYear : years[0];
 
     // 只在数据有效时替换骨架或旧缓存视图
     root.textContent = "";
@@ -74,10 +74,10 @@
     root.classList.remove("is-error");
     root.setAttribute("aria-busy", "false");
 
-    var tabs = buildTabs(years, selected);
-    var count = buildCount(selected, totals, currentYear);
-    var chart = buildChart(days, selected);
-    var legend = buildLegend();
+    const tabs = buildTabs(years, selected);
+    let count = buildCount(selected, totals, currentYear);
+    let chart = buildChart(days, selected);
+    const legend = buildLegend();
 
     root.appendChild(tabs);
     root.appendChild(count);
@@ -86,10 +86,10 @@
 
     // 年份切换：替换计数行 + 格子图（filter 重建，量级 ≤400 格，无需虚拟化）
     tabs.addEventListener("click", function (e) {
-      var btn = e.target.closest(".gh-contrib-tab");
+      const btn = e.target.closest(".gh-contrib-tab");
       if (!btn || btn.classList.contains("is-active")) return;
-      var year = Number(btn.getAttribute("data-year"));
-      var active = tabs.querySelector(".gh-contrib-tab.is-active");
+      const year = Number(btn.getAttribute("data-year"));
+      const active = tabs.querySelector(".gh-contrib-tab.is-active");
       if (active) {
         active.classList.remove("is-active");
         active.setAttribute("aria-pressed", "false");
@@ -97,11 +97,11 @@
       btn.classList.add("is-active");
       btn.setAttribute("aria-pressed", "true");
 
-      var nextCount = buildCount(year, totals, currentYear);
+      const nextCount = buildCount(year, totals, currentYear);
       root.replaceChild(nextCount, count);
       count = nextCount;
 
-      var nextChart = buildChart(days, year);
+      const nextChart = buildChart(days, year);
       root.replaceChild(nextChart, chart);
       chart = nextChart;
     });
@@ -111,10 +111,10 @@
 
   /* 年份 tab（新年份在前） */
   function buildTabs(years, selected) {
-    var wrap = document.createElement("div");
+    const wrap = document.createElement("div");
     wrap.className = "gh-contrib-tabs";
     years.forEach(function (y) {
-      var b = document.createElement("button");
+      const b = document.createElement("button");
       b.type = "button";
       b.className = "gh-contrib-tab" + (y === selected ? " is-active" : "");
       b.setAttribute("data-year", y);
@@ -127,26 +127,27 @@
 
   /* 贡献数行：当年 → "this year"，往年 → "in YYYY" */
   function buildCount(year, totals, currentYear) {
-    var p = document.createElement("p");
+    const p = document.createElement("p");
     p.className = "gh-contrib-count";
-    var n = totals[year];
-    if (typeof n !== "number") n = 0;
-    var label = year === currentYear ? "this year" : "in " + year;
-    p.innerHTML =
-      "<strong>" + Number(n).toLocaleString("en-US") + "</strong> contributions " + label;
+    const n = typeof totals[year] === "number" ? totals[year] : 0;
+    const label = year === currentYear ? "this year" : "in " + year;
+    const strong = document.createElement("strong");
+    strong.textContent = Number(n).toLocaleString("en-US");
+    p.appendChild(strong);
+    p.appendChild(document.createTextNode(" contributions " + label));
     return p;
   }
 
   /* 格子图：53 周 × 7 天，CSS Grid 显式定位（列 1 = 周几标签，行 1 = 月份标签） */
   function buildChart(days, year) {
-    var wrap = document.createElement("div");
+    const wrap = document.createElement("div");
     wrap.className = "gh-contrib-scroll";
 
-    var yearDays = days.filter(function (d) {
+    const yearDays = days.filter(function (d) {
       return Number(d.date.slice(0, 4)) === year;
     });
     if (!yearDays.length) {
-      var empty = document.createElement("p");
+      const empty = document.createElement("p");
       empty.className = "gh-contrib-count";
       empty.textContent = "No contribution data for " + year + ".";
       wrap.appendChild(empty);
@@ -154,28 +155,27 @@
     }
 
     // 起点回退到第一天的本周周日（与 GitHub 日历对齐）
-    var start = parseDate(yearDays[0].date);
+    const start = parseDate(yearDays[0].date);
     start.setDate(start.getDate() - start.getDay());
 
-    var first = parseDate(yearDays[0].date);
-    var last = parseDate(yearDays[yearDays.length - 1].date);
-    var weeks = Math.floor((last - start) / 86400000 / 7) + 1;
+    const last = parseDate(yearDays[yearDays.length - 1].date);
+    const weeks = Math.floor((last - start) / 86400000 / 7) + 1;
 
-    var grid = document.createElement("div");
+    const grid = document.createElement("div");
     grid.className = "gh-contrib-chart";
     grid.setAttribute("aria-hidden", "true");
     grid.style.gridTemplateColumns = "auto repeat(" + weeks + ", var(--gh-cell))";
 
     // 月份标签：某列首格进入新月份时标注；最后一列放不下就跳过（只同步月份）
-    var colFirst = {}; // col -> 该列第一天的 Date
+    const colFirst = {}; // col -> 该列第一天的 Date
     yearDays.forEach(function (d) {
-      var dt = parseDate(d.date);
-      var col = weekCol(dt, start);
+      const dt = parseDate(d.date);
+      const col = weekCol(dt, start);
       if (!(col in colFirst)) colFirst[col] = dt;
     });
-    var lastMonth = -1;
+    let lastMonth = -1;
     Object.keys(colFirst).map(Number).forEach(function (col) {
-      var m = colFirst[col].getMonth();
+      const m = colFirst[col].getMonth();
       if (m !== lastMonth) {
         if (col < weeks - 1) {
           addLabel(grid, MONTHS[m], "gh-contrib-month", 1, col + 2);
@@ -190,8 +190,8 @@
     });
 
     yearDays.forEach(function (d) {
-      var dt = parseDate(d.date);
-      var cell = document.createElement("span");
+      const dt = parseDate(d.date);
+      const cell = document.createElement("span");
       cell.className = "gh-day";
       cell.setAttribute("data-level", d.level);
       cell.title =
@@ -210,21 +210,29 @@
 
   /* Less / More 图例（复用 .gh-day 配色） */
   function buildLegend() {
-    var wrap = document.createElement("div");
+    const wrap = document.createElement("div");
     wrap.className = "gh-contrib-legend";
-    wrap.innerHTML =
-      '<span class="gh-contrib-legend-label">Less</span>' +
-      '<span class="gh-day" data-level="0"></span>' +
-      '<span class="gh-day" data-level="1"></span>' +
-      '<span class="gh-day" data-level="2"></span>' +
-      '<span class="gh-day" data-level="3"></span>' +
-      '<span class="gh-day" data-level="4"></span>' +
-      '<span class="gh-contrib-legend-label">More</span>';
+    const less = document.createElement("span");
+    less.className = "gh-contrib-legend-label";
+    less.textContent = "Less";
+    wrap.appendChild(less);
+
+    for (let level = 0; level <= 4; level++) {
+      const cell = document.createElement("span");
+      cell.className = "gh-day";
+      cell.setAttribute("data-level", String(level));
+      wrap.appendChild(cell);
+    }
+
+    const more = document.createElement("span");
+    more.className = "gh-contrib-legend-label";
+    more.textContent = "More";
+    wrap.appendChild(more);
     return wrap;
   }
 
   function addLabel(grid, text, cls, row, col) {
-    var el = document.createElement("span");
+    const el = document.createElement("span");
     el.className = cls;
     el.textContent = text;
     el.style.gridRow = row;

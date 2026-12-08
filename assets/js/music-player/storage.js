@@ -7,45 +7,45 @@
 (function (global) {
   'use strict';
 
-  var KEYS = {
+  const KEYS = {
     state:  'lyrumu:music-player:state-v1',
     mode:   'lyrumu:music-player:mode-v1',
     volume: 'lyrumu:music-player:volume-v1'
   };
 
   function safeGet(key) {
-    try { return localStorage.getItem(key); } catch (e) { return null; }
+    try { return localStorage.getItem(key); } catch (_err) { return null; }
   }
   function safeSet(key, value) {
-    try { localStorage.setItem(key, value); } catch (e) {}
+    try { localStorage.setItem(key, value); } catch (_err) { /* 隐私模式忽略写入 */ }
   }
   function safeRemove(key) {
-    try { localStorage.removeItem(key); } catch (e) {}
+    try { localStorage.removeItem(key); } catch (_err) { /* 隐私模式忽略删除 */ }
   }
 
   function readMode() {
-    var v = safeGet(KEYS.mode);
+    const v = safeGet(KEYS.mode);
     // 只接受三种合法值；storage 被外部污染或旧版本残留 → 退回默认 list
     return v === 'list' || v === 'one' || v === 'shuffle' ? v : 'list';
   }
   function writeMode(mode) { safeSet(KEYS.mode, mode); }
 
   function readVolume(defaults) {
-    var raw = safeGet(KEYS.volume);
-    var v = parseFloat(raw);
-    if (!isFinite(v)) return defaults;
+    const raw = safeGet(KEYS.volume);
+    const v = parseFloat(raw);
+    if (!Number.isFinite(v)) return defaults;
     return Math.max(0, Math.min(1, v));
   }
   function writeVolume(v) { safeSet(KEYS.volume, String(v)); }
 
   function readState() {
-    var raw = safeGet(KEYS.state);
+    const raw = safeGet(KEYS.state);
     if (!raw) return null;
     try {
-      var s = JSON.parse(raw);
+      const s = JSON.parse(raw);
       if (!s || typeof s !== 'object') return null;
       return s;
-    } catch (e) { return null; }
+    } catch (_err) { return null; }
   }
   function writeState(snapshot) {
     if (!snapshot || !snapshot.src) return;
