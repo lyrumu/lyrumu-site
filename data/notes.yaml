@@ -52,6 +52,9 @@ tag_icons:
 
 # 每篇文章的独立配置
 items:
+  - slug: cloudflare-unlimited-email
+    image: "image/notes/cloudflare-unlimited-email.png"
+
   - slug: Pi-agent配置指南
     image: "image/notes/Pi-agent配置指南.png"
     icon: brain
