@@ -52,6 +52,11 @@ tag_icons:
 
 # 每篇文章的独立配置
 items:
+  - slug: Pi-agent配置指南
+    image: "image/notes/Pi-agent配置指南.png"
+    icon: brain
+    fallback_tag: agent
+
   - slug: 不开TUN使用Antigravity+Gemini-App指南
     image: "image/notes/不开TUN使用Antigravity+Gemini-App指南.png"
 

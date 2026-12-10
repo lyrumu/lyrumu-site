@@ -53,6 +53,7 @@
   let restoreOnPageShow = false;
   let rafId = null;
   let lastFrameTime = 0;
+  let pendingWake = null;
 
   const render = () => {
     ringWrapper.style.transform =
@@ -69,19 +70,27 @@
 
   const hide = () => {
     cancelLoop();
+    pendingWake = null;
     container.classList.add('is-hidden');
+    root.classList.add('custom-cursor-suspended');
     root.classList.remove('custom-cursor-active', 'custom-cursor-click', 'custom-cursor-hover');
   };
 
   const suspend = () => {
     cancelLoop();
+    pendingWake = null;
     container.classList.add('is-hidden');
+    root.classList.add('custom-cursor-suspended');
     root.classList.remove('custom-cursor-click', 'custom-cursor-hover');
   };
 
+  const isFocused = () => (typeof document.hasFocus === 'function' ? document.hasFocus() : true);
+  const isRootHovered = () => (typeof root.matches === 'function' ? root.matches(':hover') : true);
+
   const activate = () => {
-    if (!hasPosition || !isPageVisible) return;
+    if (!hasPosition || !isPageVisible || !isFocused() || !isRootHovered()) return;
     if (!root.classList.contains('custom-cursor-active')) root.classList.add('custom-cursor-active');
+    if (root.classList.contains('custom-cursor-suspended')) root.classList.remove('custom-cursor-suspended');
     if (!container.classList.contains('is-ready')) container.classList.add('is-ready');
     if (container.classList.contains('is-hidden')) container.classList.remove('is-hidden');
   };
@@ -197,14 +206,44 @@
     root.classList.toggle('custom-cursor-hover', Boolean(interactive));
   };
 
+  // 从隐藏态唤醒时，要求 200ms 内出现至少 3px 的连续二次移动，避免浏览器书签夹等原生弹窗边界漏发单次事件导致圆环定死。
+  const handleMove = (x, y) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    const isHidden = !hasPosition || container.classList.contains('is-hidden');
+    if (isHidden) {
+      const now = Date.now();
+      if (!pendingWake || now - pendingWake.t > 200) {
+        pendingWake = { x, y, t: now };
+        return;
+      }
+      const dx = x - pendingWake.x;
+      const dy = y - pendingWake.y;
+      if (dx * dx + dy * dy < 9) return;
+      pendingWake = null;
+      setPosition(x, y, true);
+      return;
+    }
+    setPosition(x, y, false);
+  };
+
   document.addEventListener('pointermove', (event) => {
     if (event.pointerType && event.pointerType !== 'mouse') return;
+    if (!isFocused() || !isRootHovered()) {
+      suspend();
+      return;
+    }
     const samples = typeof event.getCoalescedEvents === 'function'
       ? event.getCoalescedEvents()
       : [];
     const latest = samples.length ? samples[samples.length - 1] : event;
-    const snap = !hasPosition || container.classList.contains('is-hidden');
-    setPosition(latest.clientX, latest.clientY, snap);
+    handleMove(latest.clientX, latest.clientY);
+  }, { passive: true });
+
+  // 浏览器原生菜单（如书签下拉）关闭瞬间偶发不派发 pointermove，用 mousemove 兜底恢复跟随。
+  document.addEventListener('mousemove', (event) => {
+    if (!isFocused() || !isRootHovered()) return;
+    if (event.clientX === mouseX && event.clientY === mouseY && !container.classList.contains('is-hidden')) return;
+    handleMove(event.clientX, event.clientY);
   }, { passive: true });
 
   document.addEventListener('pointerover', (event) => syncHoverState(event.target));
@@ -221,18 +260,31 @@
 
   document.addEventListener('pointerup', () => root.classList.remove('custom-cursor-click'));
   document.addEventListener('pointercancel', () => root.classList.remove('custom-cursor-click'));
-  document.addEventListener('mouseleave', (event) => {
+  const handleLeave = (event) => {
     const x = event.clientX;
     const y = event.clientY;
-    // 下拉层插入会让 document 收到一次坐标仍在按钮上的 mouseleave。
+    // 下拉层插入会让 document 收到一次坐标仍在按钮上的 mouseleave；
+    // 若坐标贴近视口边缘或进入浏览器原生书签夹等悬浮弹窗（html:hover 为 false），立即隐藏交还系统光标。
     const inside = Number.isFinite(x) && Number.isFinite(y)
-      && x > 0 && y > 0 && x < window.innerWidth && y < window.innerHeight;
-    if (inside) return;
+      && x > 2 && y > 2 && x < window.innerWidth - 2 && y < window.innerHeight - 2;
+    if (inside && isRootHovered()) return;
     hide();
+  };
+  document.addEventListener('mouseleave', handleLeave);
+  document.addEventListener('pointerleave', (event) => {
+    if (event.pointerType && event.pointerType !== 'mouse') return;
+    handleLeave(event);
   });
+  // 不在 mouseenter 强行激活圆环：浏览器原生书签下拉边界偶发只派发一次 mouseenter 而不续发 pointermove，
+  // 等真实 pointermove/mousemove 到来再唤醒，避免圆环定死在弹窗交界处。
   document.addEventListener('mouseenter', (event) => {
-    setPosition(event.clientX, event.clientY, true);
-    syncHoverState(document.elementFromPoint(event.clientX, event.clientY));
+    if (!isFocused() || !isRootHovered()) {
+      suspend();
+      return;
+    }
+    if (root.classList.contains('custom-cursor-active') && !container.classList.contains('is-hidden')) {
+      syncHoverState(document.elementFromPoint(event.clientX, event.clientY));
+    }
   });
 
   // 页面可见性变化时暂停/恢复，避免切回页面时跳变

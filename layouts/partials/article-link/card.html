@@ -190,8 +190,8 @@
           <span class="cover-card__meta-sep">·</span>
         {{ end }}
         {{ if and (.Params.showWordCount | default (.Site.Params.article.showWordCount | default false)) (ne .WordCount 0) }}
-          <span class="cover-card__meta-item">{{ partial "meta/word-count.html" . }}</span>
-          <span class="cover-card__meta-sep">·</span>
+          <span class="cover-card__meta-item cover-card__meta-item--words">{{ partial "meta/word-count.html" . }}</span>
+          <span class="cover-card__meta-sep cover-card__meta-sep--words">·</span>
         {{ end }}
         {{ if and (.Params.showReadingTime | default (.Site.Params.article.showReadingTime | default true)) (ne .ReadingTime 0) }}
           <span class="cover-card__meta-item">{{ partial "meta/reading-time.html" . }}</span>

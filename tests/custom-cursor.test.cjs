@@ -88,6 +88,8 @@ test("cursor stays owned inside the page and resets only after a real exit", () 
   events.visibilitychange();
   assert.equal(frameRequests, requestsBeforeResume);
   assert.equal(cursor.classes.has("is-hidden"), true);
+  events.pointermove({ pointerType: "mouse", clientX: 896, clientY: 80 });
+  assert.equal(cursor.classes.has("is-hidden"), true);
   events.pointermove({ pointerType: "mouse", clientX: 900, clientY: 80 });
   assert.equal(cursor.classes.has("is-hidden"), false);
   assert.equal(ringWrapper.style.transform, "translate3d(900.00px, 80.00px, 0)");
@@ -142,6 +144,62 @@ test("cursor stays owned inside the page and resets only after a real exit", () 
   windowEvents.pageshow();
   assert.equal(root.classes.has("custom-cursor-active"), false);
   assert.equal(cursor.classes.has("is-hidden"), true);
+});
+
+test("cursor hides when entering browser bookmark dropdown (even with inside coords) and does not freeze on boundary mouseenter", () => {
+  const events = {}, windowEvents = {};
+  const root = new Element("html"), cursor = new Element("div"), ringWrapper = { style: {} };
+  let focused = true;
+  let hovered = true;
+  root.matches = (sel) => (sel === ":hover" ? hovered : false);
+  cursor.querySelector = () => ringWrapper;
+  const documentState = {
+    documentElement: root,
+    hidden: false,
+    hasFocus: () => focused,
+    querySelector: () => cursor,
+    scrollingElement: { scrollHeight: 800, clientHeight: 800, scrollWidth: 1200, clientWidth: 1200 },
+    elementFromPoint: () => new Element("div"),
+    addEventListener: (name, fn) => { events[name] = fn; },
+  };
+  runInNewContext(source, {
+    Element,
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame() {},
+    window: {
+      matchMedia: () => ({ matches: false }),
+      addEventListener: (name, fn) => { windowEvents[name] = fn; },
+      innerWidth: 1200,
+      innerHeight: 800,
+      sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    },
+    document: documentState,
+  });
+
+  // Active on page first (2-move wake confirms continuous pointer tracking)
+  events.pointermove({ pointerType: "mouse", clientX: 496, clientY: 300 });
+  assert.equal(root.classes.has("custom-cursor-active"), false);
+  events.pointermove({ pointerType: "mouse", clientX: 500, clientY: 300 });
+  assert.equal(cursor.classes.has("is-hidden"), false);
+
+  // User opens Chrome bookmark dropdown (same window: focused stays true, but html:hover turns false)
+  hovered = false;
+  events.mouseleave({ clientX: 220, clientY: 320 });
+  assert.equal(cursor.classes.has("is-hidden"), true);
+  assert.equal(root.classes.has("custom-cursor-active"), false);
+
+  // Moving across bookmark dropdown edge leaks boundary mouseenter/pointermove -> stays hidden
+  events.mouseenter({ clientX: 380, clientY: 420 });
+  assert.equal(cursor.classes.has("is-hidden"), true);
+  hovered = true;
+  events.pointermove({ pointerType: "mouse", clientX: 400, clientY: 420 });
+  assert.equal(cursor.classes.has("is-hidden"), true);
+
+  // Continuous movement after dropdown closes wakes up smoothly
+  events.mousemove({ clientX: 520, clientY: 300 });
+  assert.equal(cursor.classes.has("is-hidden"), false);
+  assert.equal(root.classes.has("custom-cursor-active"), true);
+  assert.equal(ringWrapper.style.transform, "translate3d(520.00px, 300.00px, 0)");
 });
 
 test("cursor partial runs before visible body content", () => {

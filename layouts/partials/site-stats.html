@@ -15,26 +15,41 @@
 {{ $tracks := hugo.Data.music.tracks | default (slice) }}
 <section class="site-stats not-prose">
   <span class="site-stats-item">
+    <svg class="site-stats-icon" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+      <path d="M2 2h5v1h2V2h5v11H9v1H7v-1H2zm1 1v9h4v1h2v-1h4V3H9v9H7V3zm1 2h2v1H4zm0 2h2v1H4zm6-2h2v1h-2zm0 2h2v1h-2z"/>
+    </svg>
     <span class="site-stats-num">{{ len (where .Site.RegularPages "Section" "notes") }}</span>
     <span class="site-stats-label">notes</span>
   </span>
   <span class="site-stats-sep" aria-hidden="true">·</span>
   <span class="site-stats-item">
+    <svg class="site-stats-icon" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+      <path d="M1 2h14v12H1zm1 1v2h12V3zm0 3v7h12V6zm2 2h1v1h1v1H5v1H4v-1h1V9H4zm4 2h3v1H8z"/>
+    </svg>
     <span class="site-stats-num">{{ len $projects }}</span>
     <span class="site-stats-label">projects</span>
   </span>
   <span class="site-stats-sep" aria-hidden="true">·</span>
   <span class="site-stats-item">
+    <svg class="site-stats-icon" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+      <path d="M6 2h7v8h-1v2h-2v-2h2V5H7v6H6v2H4v-2h2zm0 0v3h6V4H7V2z"/>
+    </svg>
     <span class="site-stats-num">{{ len $tracks }}</span>
     <span class="site-stats-label">music</span>
   </span>
   <span class="site-stats-sep" aria-hidden="true">·</span>
   <span class="site-stats-item">
+    <svg class="site-stats-icon" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+      <path d="M3 1h10v2h-1v2h-1v1h-1v1H9v2h1v1h1v1h1v2h1v2H3v-2h1v-2h1v-1h1V9h1V7H6V6H5V5H4V3H3zm2 2v2h1v1h4V5h1V3zm2 7H6v1H5v2h6v-2h-1v-1H9V9H7z"/>
+    </svg>
     <span class="site-stats-num" data-site-days data-launch-date="{{ $launchDateRaw }}">{{ $daysOnline }}</span>
     <span class="site-stats-label">days online</span>
   </span>
   <span class="site-stats-sep" aria-hidden="true">·</span>
   <span class="site-stats-item">
+    <svg class="site-stats-icon" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+      <path d="M7 1h2v3h1v1h1v1h1v1h3v2h-3v1h-1v1h-1v1H9v3H7v-3H6v-1H5v-1H4V9H1V7h3V6h1V5h1V4h1zm0 5v1H6v2h1v1h2V9h1V7H9V6z"/>
+    </svg>
     <span class="site-stats-label">last updated</span>
     <span class="site-stats-num">
       {{- range first 1 (where .Site.RegularPages "Section" "notes").ByDate.Reverse -}}

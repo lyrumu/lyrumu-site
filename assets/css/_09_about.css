@@ -782,6 +782,16 @@ html.dark .about-contact-btn:hover {
   align-items: baseline;
   gap: 0.3rem;
 }
+.site-stats-icon {
+  width: 0.9em;
+  height: 0.9em;
+  flex-shrink: 0;
+  align-self: center;
+  color: currentColor;
+  opacity: 0.72;
+  transform: translateY(-0.04em);
+  shape-rendering: crispEdges;
+}
 .site-stats-num {
   font-variant-numeric: tabular-nums;
   font-weight: 600;

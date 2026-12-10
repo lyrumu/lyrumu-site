@@ -17,10 +17,18 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color">
 
-  {{/* Match the notes list paginator before rendering its page metadata. */}}
+  {{/* Match the notes archive paginator (24 archive entries per page) before rendering metadata. */}}
   {{ $notesPageNumber := 1 }}
   {{ if and (eq .Kind "section") (eq .Section "notes") }}
-    {{ $notesPageNumber = (.Paginate (.Pages.ByWeight)).PageNumber }}
+    {{ $archivePages := slice }}
+    {{ range .Pages.ByDate.Reverse }}
+      {{ if ge (default 0 .Params.weight) 0 }}
+        {{ $archivePages = $archivePages | append . }}
+      {{ end }}
+    {{ end }}
+    {{ if gt (len $archivePages) 0 }}
+      {{ $notesPageNumber = (.Paginate $archivePages 24).PageNumber }}
+    {{ end }}
   {{ end }}
 
   {{/* Title */}}

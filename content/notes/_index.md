@@ -13,8 +13,8 @@ cascade:
     showPagination: true
     showViews: true
     showLikes: true
-# 列表用双列网格（影像阴影式卡片）
-cardColumns: 2
+# 旧双列网格配置（当前 /notes/ 使用卷首封面卡 + 按月索引布局，暂不生效）
+# cardColumns: 2
 ---
 
 > 不过现在几乎所有问题 都可以通过 "搜索引擎 + AI + 花时间实践" 解决

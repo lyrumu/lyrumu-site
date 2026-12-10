@@ -5,11 +5,11 @@
    移动端 / reduced-motion 下完全回退到系统默认光标。
    ============================================================================= */
 
-/* 仅在激活时隐藏默认光标 */
-html.custom-cursor-active,
-html.custom-cursor-active *,
-html.custom-cursor-active *::before,
-html.custom-cursor-active *::after {
+/* 仅在激活且自定义圆环可见时隐藏默认光标；失焦/挂起（custom-cursor-suspended）时立刻交还系统光标 */
+html.custom-cursor-active:not(.custom-cursor-suspended),
+html.custom-cursor-active:not(.custom-cursor-suspended) *,
+html.custom-cursor-active:not(.custom-cursor-suspended) *::before,
+html.custom-cursor-active:not(.custom-cursor-suspended) *::after {
   cursor: none !important;
 }
 

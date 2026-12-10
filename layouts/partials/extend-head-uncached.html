@@ -6,6 +6,12 @@
   {{ $worksFilter := resources.Get "js/works-filter.js" | resources.Minify | resources.Fingerprint "sha512" }}
   <script src="{{ $worksFilter.RelPermalink }}" integrity="{{ $worksFilter.Data.Integrity }}" defer></script>
 {{ end }}
+{{ if and (eq .Kind "section") (eq .Section "notes") }}
+  {{ with resources.Get "js/notes-archive.js" }}
+    {{ $notesArchive := . | resources.Minify | resources.Fingerprint "sha512" }}
+    <script src="{{ $notesArchive.RelPermalink }}" integrity="{{ $notesArchive.Data.Integrity }}" defer></script>
+  {{ end }}
+{{ end }}
 {{ if .IsHome }}
   {{ $coverScroll := resources.Get "js/cover-scroll.js" | resources.Minify | resources.Fingerprint "sha512" }}
   <script src="{{ $coverScroll.RelPermalink }}" integrity="{{ $coverScroll.Data.Integrity }}" defer></script>

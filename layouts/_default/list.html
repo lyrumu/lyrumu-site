@@ -17,8 +17,26 @@
   {{ if eq .Section "about" }}{{ $heroClass = "page-hero--no-deco" }}{{ end }}
   {{ $sectionName := .Section }}
   {{ $heroTitle := .Title }}
-  {{ if and (eq $sectionName "notes") (gt .Paginator.PageNumber 1) }}
-    {{ $heroTitle = printf "%s · Page %d" $heroTitle .Paginator.PageNumber }}
+  {{ $notesFeaturedPages := slice }}
+  {{ $notesArchivePages := slice }}
+  {{ $notesPaginator := "" }}
+  {{ if eq $sectionName "notes" }}
+    {{ range .Pages.ByWeight }}
+      {{ if lt (default 0 .Params.weight) 0 }}
+        {{ $notesFeaturedPages = $notesFeaturedPages | append . }}
+      {{ end }}
+    {{ end }}
+    {{ range .Pages.ByDate.Reverse }}
+      {{ if ge (default 0 .Params.weight) 0 }}
+        {{ $notesArchivePages = $notesArchivePages | append . }}
+      {{ end }}
+    {{ end }}
+    {{ if gt (len $notesArchivePages) 0 }}
+      {{ $notesPaginator = .Paginate $notesArchivePages 24 }}
+      {{ if gt $notesPaginator.PageNumber 1 }}
+        {{ $heroTitle = printf "%s · Page %d" $heroTitle $notesPaginator.PageNumber }}
+      {{ end }}
+    {{ end }}
   {{ end }}
 
   {{/* notes 区：hero + content 左右并排 */}}
@@ -42,41 +60,45 @@
   </nav>
   {{ end }}
 
-  {{/* 描述 / Markdown 正文（如 _index.md 中写的） */}}
-  {{ if .Content }}
-  <section class="prose dark:prose-invert max-w-none{{ if eq $sectionName "notes" }} notes-hero-prose{{ end }}{{ if eq .Section "about" }} about-page-content{{ end }}">
+  {{/* 描述 / Markdown 正文（如 _index.md 中写的）
+       notes 区将引用块与固定分类入口合并到右侧列，与左侧 page-hero 底部对齐平整。 */}}
+  {{ if eq $sectionName "notes" }}
+  <div class="notes-hero-aside">
+    {{ if .Content }}
+    <section class="prose dark:prose-invert max-w-none notes-hero-prose">
+      {{ .Content }}
+    </section>
+    {{ end }}
+    <nav class="docs-taxonomy not-prose" aria-label="Browse notes by category">
+      {{ range slice
+        (dict "slug" "tutorials" "label" "Tutorials")
+        (dict "slug" "share-resources" "label" "Share & Resources")
+        (dict "slug" "engineering-practice" "label" "Engineering Practice")
+      }}
+        {{ $label := .label }}
+        {{ with site.GetPage (printf "/categories/%s" .slug) }}
+          <a class="docs-taxonomy-chip" href="{{ .RelPermalink }}">
+            <span class="docs-taxonomy-chip__label">{{ $label }}</span>
+            <span class="docs-taxonomy-chip__count">{{ len .Pages }}</span>
+          </a>
+        {{ else }}
+          <span class="docs-taxonomy-chip" aria-disabled="true">
+            <span class="docs-taxonomy-chip__label">{{ $label }}</span>
+            <span class="docs-taxonomy-chip__count">0</span>
+          </span>
+        {{ end }}
+      {{ end }}
+      <a class="docs-taxonomy-chip" href="{{ "tags/" | relLangURL }}">
+        <span class="docs-taxonomy-chip__label">Tags</span>
+        <span class="docs-taxonomy-chip__count">{{ len .Site.Taxonomies.tags }}</span>
+      </a>
+    </nav>
+  </div>
+  </div> {{/* /.notes-hero-row */}}
+  {{ else if .Content }}
+  <section class="prose dark:prose-invert max-w-none{{ if eq .Section "about" }} about-page-content{{ end }}">
     {{ .Content }}
   </section>
-  {{ end }}
-
-  {{ if eq $sectionName "notes" }}</div>{{ end }} {{/* /.notes-hero-row */}}
-
-  {{/* notes 区：固定分类入口，文章归属由作者在 front matter 中选择。 */}}
-  {{ if eq $sectionName "notes" }}
-  <nav class="docs-taxonomy not-prose" aria-label="Browse notes by category">
-    {{ range slice
-      (dict "slug" "tutorials" "label" "Tutorials")
-      (dict "slug" "share-resources" "label" "Share & Resources")
-      (dict "slug" "engineering-practice" "label" "Engineering Practice")
-    }}
-      {{ $label := .label }}
-      {{ with site.GetPage (printf "/categories/%s" .slug) }}
-        <a class="docs-taxonomy-chip" href="{{ .RelPermalink }}">
-          <span class="docs-taxonomy-chip__label">{{ $label }}</span>
-          <span class="docs-taxonomy-chip__count">{{ len .Pages }}</span>
-        </a>
-      {{ else }}
-        <span class="docs-taxonomy-chip" aria-disabled="true">
-          <span class="docs-taxonomy-chip__label">{{ $label }}</span>
-          <span class="docs-taxonomy-chip__count">0</span>
-        </span>
-      {{ end }}
-    {{ end }}
-    <a class="docs-taxonomy-chip" href="{{ "tags/" | relLangURL }}">
-      <span class="docs-taxonomy-chip__label">Tags</span>
-      <span class="docs-taxonomy-chip__count">{{ len .Site.Taxonomies.tags }}</span>
-    </a>
-  </nav>
   {{ end }}
 
   {{/* 子页面列表（卡片 / 简单列表）
@@ -84,6 +106,79 @@
        可在 frontmatter 里设 showChildList: false 关闭自动重复渲染。 */}}
   {{ $showChildList := .Params.showChildList | default true }}
   {{ if and $showChildList (gt (len .Pages) 0) }}
+    {{ if eq $sectionName "notes" }}
+      {{/* Notes 混合布局：第 1 页展示 weight < 0 卷首封面卡；归档按 24 篇/页分页 + 按月点线索引与右侧悬停封面卡 */}}
+      {{ $isFirstNotesPage := or (not $notesPaginator) (eq $notesPaginator.PageNumber 1) }}
+      {{ if and $isFirstNotesPage (gt (len $notesFeaturedPages) 0) }}
+      <section class="notes-featured not-prose" aria-label="Pinned notes">
+        <div class="notes-featured__grid">
+          {{ range $notesFeaturedPages }}
+            {{ partial "article-link/card.html" (dict "context" . "isFirst" (eq $cardIndex 0)) }}
+            {{ $cardIndex = add $cardIndex 1 }}
+          {{ end }}
+        </div>
+      </section>
+      {{ end }}
+
+      {{ if $notesPaginator }}
+      {{ $archiveGroups := $notesPaginator.Pages.GroupByDate "2006-01" }}
+      <section class="notes-archive not-prose" aria-label="Notes archive" data-notes-archive>
+        <div class="notes-archive__index" data-notes-index>
+          <div class="notes-index__pill" data-note-pill aria-hidden="true"></div>
+          {{ $archiveIdx := 0 }}
+          {{ range $archiveGroups }}
+            {{ $ymParts := split .Key "-" }}
+            <section class="notes-month-group">
+              <h2 class="notes-month-group__heading">
+                <span class="notes-month-group__label">{{ index $ymParts 0 }} · {{ index $ymParts 1 }}</span>
+                <span class="notes-month-group__count">{{ len .Pages }}</span>
+              </h2>
+              <div class="notes-month-group__list">
+                {{ range .Pages }}
+                  <a
+                    {{ with .Params.externalUrl }}
+                      href="{{ . }}" target="_blank" rel="external noopener noreferrer"
+                    {{ else }}
+                      href="{{ .RelPermalink }}"
+                    {{ end }}
+                    class="notes-index__row"
+                    data-note-trigger="{{ $archiveIdx }}">
+                    <span class="notes-index__lead">
+                      <span class="notes-index__num">{{ printf "%02d" (add $archiveIdx 1) }}</span>
+                      <svg class="notes-index__play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                        <path d="M2.6 1.75c0-.62.67-1 1.2-.68l6.65 4.25a.8.8 0 0 1 0 1.36L3.8 10.93a.8.8 0 0 1-1.2-.68V1.75Z"/>
+                      </svg>
+                    </span>
+                    <span class="notes-index__title">
+                      {{ .Title | emojify }}
+                      {{ if .Params.externalUrl }}<span class="notes-index__ext" aria-hidden="true">&#8599;</span>{{ end }}
+                    </span>
+                    <span class="notes-index__leader" aria-hidden="true"></span>
+                    <time class="notes-index__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01-02" }}</time>
+                  </a>
+                  {{ $archiveIdx = add $archiveIdx 1 }}
+                {{ end }}
+              </div>
+            </section>
+          {{ end }}
+        </div>
+
+        <aside class="notes-archive__popover" data-note-popover aria-label="Note cover preview" aria-hidden="true">
+          {{ $slotIdx := 0 }}
+          {{ range $archiveGroups }}
+            {{ range .Pages }}
+              <div class="notes-preview-slot" data-note-slot="{{ $slotIdx }}" hidden>
+                {{ partial "article-link/card.html" (dict "context" . "isFirst" (eq $cardIndex 0)) }}
+                {{ $cardIndex = add $cardIndex 1 }}
+              </div>
+              {{ $slotIdx = add $slotIdx 1 }}
+            {{ end }}
+          {{ end }}
+        </aside>
+      </section>
+      {{ partial "pagination.html" . }}
+      {{ end }}
+    {{ else }}
     {{ $cardView := .Params.cardView | default (site.Params.list.cardView | default true) }}
     {{ $groupByYear := .Params.groupByYear | default (site.Params.list.groupByYear | default false) }}
     {{ $orderByWeight := .Params.orderByWeight | default (site.Params.list.orderByWeight | default true) }}
@@ -117,9 +212,9 @@
             {{ .Key }}
           </h2>
             {{ if eq $cardColumns 1 }}
-          <section class="not-prose w-full flex flex-col gap-4{{ if eq $sectionName "notes" }} section-notes{{ end }}">
+          <section class="not-prose w-full flex flex-col gap-4">
           {{ else }}
-          <section class="not-prose w-full grid gap-4 sm:grid-cols-2 md:grid-cols-{{ $cardColumns }}{{ if eq $sectionName "notes" }} section-notes{{ end }}">
+          <section class="not-prose w-full grid gap-4 sm:grid-cols-2 md:grid-cols-{{ $cardColumns }}">
           {{ end }}
             {{ range .Pages }}
               {{ partial "article-link/card.html" (dict "context" . "isFirst" (eq $cardIndex 0)) }}
@@ -129,9 +224,9 @@
         {{ end }}
       {{ else }}
         {{ if eq $cardColumns 1 }}
-        <section class="not-prose w-full flex flex-col gap-4{{ if eq $sectionName "notes" }} section-notes{{ end }}">
+        <section class="not-prose w-full flex flex-col gap-4">
         {{ else }}
-        <section class="not-prose w-full grid gap-4 sm:grid-cols-2 md:grid-cols-{{ $cardColumns }}{{ if eq $sectionName "notes" }} section-notes{{ end }}">
+        <section class="not-prose w-full grid gap-4 sm:grid-cols-2 md:grid-cols-{{ $cardColumns }}">
         {{ end }}
           {{ if not $orderByWeight }}
             {{ range (.Paginate (.Pages.GroupByDate "2006")).PageGroups }}
@@ -151,6 +246,7 @@
     {{ end }}
 
     {{ partial "pagination.html" . }}
+    {{ end }}
   {{ else }}
     {{ if and $showChildList (not .Content) }}
     <section class="not-prose prose dark:prose-invert max-w-none">
