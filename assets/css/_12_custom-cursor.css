@@ -45,35 +45,38 @@ html.custom-cursor-active .custom-cursor.is-ready:not(.is-hidden) {
 }
 
 .cursor-ring {
-  width: 24px;
-  height: 24px;
-  margin-top: -12px;
-  margin-left: -12px;
-  border-radius: 50%;
-  border: 2.5px solid var(--accent);
-  opacity: 0.65;
-  box-shadow:
-    0 0 12px 3px color-mix(in srgb, var(--accent) 28%, transparent),
-    inset 0 0 8px 2px color-mix(in srgb, var(--accent) 16%, transparent);
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease-out;
+  width: 32px;
+  height: 32px;
+  margin-top: -2px;
+  margin-left: -2px;
+  transition: transform 60ms steps(2);
 }
 
-/* hover 状态：内部光晕加深、外发光增强，环轻微放大 */
+.cursor-sprite {
+  display: block;
+  width: 32px;
+  height: 32px;
+  shape-rendering: crispEdges;
+}
+.cursor-sprite--note {
+  display: none;
+}
+
+/* hover 状态：切换为双连音符并调整热点至音符左上符干顶 */
 html.custom-cursor-hover .cursor-ring {
-  transform: scale(1.28);
-  opacity: 0.95;
-  box-shadow:
-    0 0 16px 4px color-mix(in srgb, var(--accent) 45%, transparent),
-    inset 0 0 14px 5px color-mix(in srgb, var(--accent) 48%, transparent);
+  margin-top: -4px;
+  margin-left: -10px;
+}
+html.custom-cursor-hover .cursor-sprite--arrow {
+  display: none;
+}
+html.custom-cursor-hover .cursor-sprite--note {
+  display: block;
 }
 
-/* 点击状态：短暂收紧 */
+/* 点击状态：轻微下沉 1 像素格（2px） */
 html.custom-cursor-click .cursor-ring {
-  transform: scale(1.12);
-  opacity: 0.85;
-  box-shadow:
-    0 0 10px 3px color-mix(in srgb, var(--accent) 50%, transparent),
-    inset 0 0 10px 4px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform: translateY(2px);
 }
 
 /* 鼠标离开视口时淡出 —— 由 JS 控制 opacity，此处不再用 html:hover 探测 */

@@ -125,7 +125,7 @@
     if (!rafId) rafId = requestAnimationFrame(tick);
   };
 
-  const setPosition = (x, y, snap) => {
+  const setPosition = (x, y) => {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     const scroller = document.scrollingElement || root;
     const isScrollbarEdge =
@@ -137,16 +137,12 @@
     }
     mouseX = x;
     mouseY = y;
-
-    if (snap || !hasPosition) {
-      ringX = x;
-      ringY = y;
-      hasPosition = true;
-      render();
-    }
-
+    // 像素指针保持 0 延迟跟手，确保箭尖与点击热点精确重合
+    ringX = x;
+    ringY = y;
+    hasPosition = true;
+    render();
     activate();
-    scheduleTick();
   };
 
   const savePosition = () => {
