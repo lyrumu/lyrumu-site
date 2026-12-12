@@ -1,6 +1,5 @@
 ---
 title: "WORKS"
-kicker: "WORKS · MODULE 02"
 subtitle: "My works"
 description: "Explore lyrumu's projects and demos, including pi-diff, MusicPocket, and a linear algebra calculator, with source code and available online demos."
 layout: "page"

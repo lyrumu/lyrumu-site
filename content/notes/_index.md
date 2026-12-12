@@ -1,6 +1,5 @@
 ---
 title: "DOCS"
-kicker: "NOTES · MODULE 01"
 subtitle: "Notes from my Obsidian Vault"
 description: "Learning notes from my Obsidian Vault on development environments, Git, AI agents, software tools, and hands-on technical practice."
 layout: "list"
@@ -17,6 +16,5 @@ cascade:
 # cardColumns: 2
 ---
 
-> 不过现在几乎所有问题 都可以通过 "搜索引擎 + AI + 花时间实践" 解决
 
 <!-- {{< site-stats >}} -->

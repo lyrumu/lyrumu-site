@@ -321,12 +321,12 @@ html.dark :is(.module-card, .article-link--card, .article-link--related, .articl
    （边框、hover 上浮、标题字体）继续沿用本文件 §23 规则。
    ============================================================================= */
 
-/* notes hero + 描述文本左(auto) 右(1fr) 并排 */
+/* notes hero + 描述文本左(auto) 右(1fr) 并排且始终横向居中对齐 */
 .notes-hero-row {
   display: flex;
   flex-direction: row;
-  gap: 2rem;
-  align-items: flex-start;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: center;
 }
 .notes-hero-row .page-hero {
   flex: 0 0 auto;
@@ -338,13 +338,17 @@ html.dark :is(.module-card, .article-link--card, .article-link--related, .articl
   margin-top: 0;
   margin-bottom: 0 !important;
 }
+.notes-hero-prose blockquote {
+  margin-block: 0 !important;
+}
 /* notes 区右侧的描述文本中隐藏内部的 section-rule 分隔符（避免与左侧 page-hero 的 ✦ 重复） */
 .notes-hero-prose .section-rule {
   display: none;
 }
-@media (max-width: 640px) {
+@media (max-width: 480px) {
   .notes-hero-row {
     flex-direction: column;
+    align-items: flex-start;
     gap: 1rem;
   }
 }

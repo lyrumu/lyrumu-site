@@ -44,16 +44,10 @@
 
 <div class="page-hero not-prose align-{{ $align }} {{ $extraClass }}">
 
-  {{ if $eyebrow }}
+  {{ with $eyebrow }}
   <div class="page-eyebrow reveal">
     <span class="page-eyebrow-rule"></span>
-    <span class="page-eyebrow-text">{{ $eyebrow | safeHTML }}</span>
-    <span class="page-eyebrow-rule"></span>
-  </div>
-  {{ else }}
-  <div class="page-eyebrow reveal">
-    <span class="page-eyebrow-rule"></span>
-    <span class="page-eyebrow-text">{{ now.Format "MMVI · MMXXVI" }}</span>
+    <span class="page-eyebrow-text">{{ . | safeHTML }}</span>
     <span class="page-eyebrow-rule"></span>
   </div>
   {{ end }}

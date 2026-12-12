@@ -1,6 +1,5 @@
 ---
 title: "RESOURCES"
-kicker: "WORKS · RESOURCES"
 subtitle: " Maybe something useful that you can download"
 description: "Downloadable resources — Minecraft resource packs, fonts, scripts, and templates"
 layout: "page"

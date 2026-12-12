@@ -454,8 +454,19 @@ html.dark .site-brand-badge:hover {
 }
 
 /* =============================================================================
-   Scroll-to-top
+   Scroll-to-top（全站固定于页面底部居中）
    ============================================================================= */
+#scroll-to-top {
+  left: 0;
+  right: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: fit-content;
+  pointer-events: none;
+}
+#scroll-to-top.opacity-0 a {
+  pointer-events: none;
+}
 #scroll-to-top a,
 .scroll-to-top {
   background: color-mix(in srgb, var(--fg-base) 88%, transparent) !important;
@@ -470,6 +481,9 @@ html.dark .site-brand-badge:hover {
   background: var(--fg-base) !important;
   color: var(--bg-base) !important;
   opacity: 1 !important;
+}
+body:has(.music-player.is-visible) #scroll-to-top {
+  bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 @media (max-width: 960px) {
   body:has(.music-player.is-visible) #scroll-to-top {
@@ -726,6 +740,19 @@ html.dark body.is-music-page h1.page-title::after {
   border-left-color: var(--accent);
 }
 @media (max-width: 1023px) {
+  header#single_header,
+  .single-toc-col,
+  .single-main-col,
+  main#main-content > article > footer {
+    width: 100%;
+    max-width: 65ch;
+    margin-inline: auto;
+  }
+  .single-toc-col {
+    position: sticky;
+    top: 4.25rem;
+    z-index: 20;
+  }
   .prose .toc {
     padding-inline-start: 0;
   }
@@ -734,7 +761,10 @@ html.dark body.is-music-page h1.page-title::after {
     padding: 0;
     border: 1px solid var(--line);
     border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--bg-deep) 65%, transparent);
+    background: color-mix(in srgb, var(--bg-deep) 88%, transparent);
+    backdrop-filter: blur(10px) saturate(130%);
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
+    box-shadow: 0 6px 18px -12px color-mix(in srgb, var(--fg-base) 22%, transparent);
   }
   .prose details.toc-inside > summary {
     margin: 0;
@@ -749,6 +779,8 @@ html.dark body.is-music-page h1.page-title::after {
     padding: 0.35rem 0.95rem 0.75rem;
     border-inline-start: 0;
     border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+    max-height: 55vh;
+    overflow-y: auto;
   }
   .prose details.toc-inside ul {
     margin: 0.25rem 0;
@@ -799,4 +831,14 @@ nav[aria-label="breadcrumb"] li:not(.hidden) ~ li:not(.hidden) a::before {
 }
 html.dark nav[aria-label="breadcrumb"] {
   background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* =============================================================================
+   图片放大预览（medium-zoom）层级高于顶栏、歌单控制条与底部播放器
+   ============================================================================= */
+.medium-zoom-overlay {
+  z-index: 1100;
+}
+img.medium-zoom-image--opened {
+  z-index: 1101 !important;
 }

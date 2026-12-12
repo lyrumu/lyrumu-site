@@ -1,6 +1,5 @@
 ---
 title: "MUSIC"
-kicker: "LIFE · MUSIC"
 subtitle: ""
 description: "Explore my playlist of anime songs and Jay Chou tracks, with 30-second previews and links to listen on Apple Music and Spotify."
 lastmod: 2026-11-24

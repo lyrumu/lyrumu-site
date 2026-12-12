@@ -1,6 +1,5 @@
 ---
 title: "TOOLS"
-kicker: "WORKS · TOOLS"
 subtitle: ""
 description: "Tools and scripts — utility scripts and coding snippets"
 layout: "page"

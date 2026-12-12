@@ -8,12 +8,22 @@
 
 .docs-taxonomy {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
   gap: 0.6rem;
   margin: 0 0 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.docs-taxonomy::-webkit-scrollbar {
+  display: none;
 }
 
 .docs-taxonomy-chip {
+  flex-shrink: 0;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;

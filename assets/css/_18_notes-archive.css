@@ -6,19 +6,10 @@
    ============================================================================= */
 
 /* -----------------------------------------------------------------------------
-   Hero 右侧列（引用块 + 分类/标签胶囊上下排布，与左侧 page-hero 底部对齐）
+   Hero 下方分类/标签胶囊间距
    -------------------------------------------------------------------------- */
-.notes-hero-aside {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  padding-top: 0.35rem;
-}
-
-.notes-hero-aside .docs-taxonomy {
-  margin: 0;
+.notes-hero-row + .docs-taxonomy {
+  margin: 1.5rem 0 0;
 }
 
 /* -----------------------------------------------------------------------------
@@ -64,48 +55,52 @@
 
 /* -----------------------------------------------------------------------------
    卷首精选区（weight < 0，沿用现款 .article-link--cover-card）
-   移动优先：<=640px 单列，641–960px 双列，>=961px 按篇数自适应（1/2/4 篇对称，3/5+ 篇三列）
+   尽量在任意宽度下保持单行平铺不换行：
+   - >=641px：三列同行（1/2 篇时按篇数对称）
+   - <=640px：横向单行滚动，避免折成多排
    -------------------------------------------------------------------------- */
 .notes-featured {
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
 
 .notes-featured__grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.1rem;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(14.5rem, 78%);
+  gap: 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.notes-featured__grid::-webkit-scrollbar {
+  display: none;
 }
 
 .notes-featured__grid .article-link--cover-card {
   height: 13.5rem;
+  scroll-snap-align: start;
 }
 
 .notes-featured__grid .cover-card__title {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
 }
 
 @media (min-width: 641px) {
   .notes-featured {
-    margin-top: 2rem;
+    margin-top: 1.5rem;
   }
 
   .notes-featured__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-
-  .notes-featured__grid .article-link--cover-card {
-    height: 14.5rem;
-  }
-}
-
-@media (min-width: 961px) {
-  .notes-featured__grid {
+    grid-auto-flow: row;
+    grid-auto-columns: unset;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
+    gap: clamp(0.85rem, 1.8vw, 1.5rem);
+    overflow-x: visible;
+    scroll-snap-type: none;
   }
 
-  .notes-featured__grid:has(> :nth-child(2):last-child, > :nth-child(4):last-child) {
+  .notes-featured__grid:has(> :nth-child(2):last-child) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.75rem;
   }
@@ -114,11 +109,15 @@
     grid-template-columns: minmax(0, 34rem);
   }
 
+  .notes-featured__grid .article-link--cover-card {
+    height: clamp(13.5rem, 18vw, 15rem);
+  }
+
   .notes-featured__grid:has(> :only-child, > :nth-child(2):last-child) .article-link--cover-card {
     height: 15.25rem;
   }
 
-  .notes-featured__grid:has(> :only-child, > :nth-child(2):last-child, > :nth-child(4):last-child) .cover-card__title {
+  .notes-featured__grid:has(> :only-child, > :nth-child(2):last-child) .cover-card__title {
     font-size: 1.28rem;
   }
 }
@@ -244,11 +243,19 @@ html.dark .notes-index__pill {
 }
 
 .notes-index__num {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
   color: var(--fg-soft);
   transition: color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+
+.notes-index__pixel-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  display: block;
 }
 
 .notes-index__play {
@@ -392,12 +399,6 @@ html.dark .notes-archive__popover .article-link--cover-card {
 }
 
 @media (max-width: 640px) {
-  .notes-hero-aside {
-    flex: 0 0 auto;
-    width: 100%;
-    padding-top: 0;
-  }
-
   .notes-featured + .notes-archive {
     margin-top: 2rem;
   }
