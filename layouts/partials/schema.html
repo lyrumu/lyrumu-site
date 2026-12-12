@@ -30,24 +30,7 @@
   {{- $showStructuredBreadcrumbs := site.Params.enableStructuredBreadcrumbs | default false -}}
   {{- $articleImage := "" -}}
   {{- if .IsPage -}}
-    {{- with .Params.images -}}
-      {{- $articleImage = (index . 0) | absURL -}}
-    {{- end -}}
-    {{- if not $articleImage -}}
-      {{- $pageImages := .Resources.ByType "image" -}}
-      {{- range slice "*featured*" "*cover*" "*thumbnail*" -}}
-        {{- if not $articleImage -}}
-          {{- with $pageImages.GetMatch . -}}
-            {{- $articleImage = .Permalink -}}
-          {{- end -}}
-        {{- end -}}
-      {{- end -}}
-    {{- end -}}
-    {{- if not $articleImage -}}
-      {{- with site.Params.images -}}
-        {{- $articleImage = (index . 0) | absURL -}}
-      {{- end -}}
-    {{- end -}}
+    {{- $articleImage = partial "seo/social-image.html" . -}}
   {{- end -}}
   {{ if or .IsPage $showStructuredBreadcrumbs }}
   <script type="application/ld+json">

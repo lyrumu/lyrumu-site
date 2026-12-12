@@ -1,0 +1,15 @@
+{{/* 解析当前页分享封面绝对 URL：自己的封面（notes/works） -> 全站默认封面 */}}
+{{- $path := "" -}}
+{{- if and .IsPage (eq .Section "notes") .File -}}
+  {{- range where (hugo.Data.notes.items | default slice) "slug" .File.ContentBaseName -}}{{- $path = .image | default "" -}}{{- end -}}
+{{- else if and .IsPage (eq .Section "works") -}}
+  {{- range where (hugo.Data.projects.projects | default slice) "page" .RelPermalink -}}{{- $path = .cover | default "" -}}{{- end -}}
+{{- end -}}
+{{- if not $path -}}
+  {{- with site.Params.images -}}{{- $path = index . 0 | default "" -}}{{- end -}}
+{{- end -}}
+{{- $url := cond (ne $path "") ($path | absURL) "" -}}
+{{- with resources.Get (strings.TrimPrefix "/" $path) -}}
+  {{- $url = .Permalink -}}
+{{- end -}}
+{{- return $url -}}

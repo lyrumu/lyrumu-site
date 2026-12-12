@@ -9,30 +9,9 @@ showBreadcrumbs: true
 showTableOfContents: true
 ---
 
-<!-- ===== 头像 + 个人信息 + 联系方式 ===== -->
+<!-- ===== 头像 + 个人信息 + 联系方式 + 站点统计（与首页共用 profile-header） ===== -->
 
-<div class="about-profile">
-  <div class="about-profile-row">
-    <img
-      class="about-avatar"
-      src="/image/melody.webp"
-      alt="lyrumu"
-      width="144"
-      height="144"
-      loading="eager"
-      decoding="async"
-      fetchpriority="high" />
-    <div class="about-profile-text">
-      <h2 class="about-name">lyrumu</h2>
-      <p class="about-role">Student·Developer(Beginner)</p>
-      <p class="about-location">Hangzhou,Zhejiang,China</p>
-    </div>
-  </div>
-
-  <!-- iOS 风格毛玻璃联系方式 — 头像行下方一排图标 -->
-{{< about-contact >}}
-</div>
-{{< site-stats >}}
+{{< profile-header >}}
 {{< section-rule >}}
 
 ## Technical stack

@@ -47,7 +47,7 @@
     │  _11_theme-transition.css — DeepWiki 风格斜向擦除主题切换动画（CSS View Transitions）
     │                              JS 见 assets/js/theme-transition.js（已迁移）
     │                              通过 extend-head.html 引入
-    │  _12_custom-cursor.css — 自定义光标圆环与交互状态
+    │  _12_custom-cursor.css — 已停用（空占位，维持编号连续）
 
     2026-07-25 更新：
     - AOS.js + aos.css 已删除，资源卡入场改用 extend-head.html 内 IntersectionObserver

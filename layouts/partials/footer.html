@@ -56,29 +56,45 @@
       </p>
     {{ end }}
 
-    {{/* RSS feed 入口（2026-07-04）——only one change vs theme */}}
-    <a
-      href="/index.xml"
-      class="site-footer-rss"
-      title="Subscribe via RSS"
-      aria-label="Subscribe via RSS">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        width="14"
-        height="14"
-        aria-hidden="true">
-        <path d="M4 11a9 9 0 0 1 9 9"></path>
-        <path d="M4 4a16 16 0 0 1 16 16"></path>
-        <circle cx="5" cy="19" r="1"></circle>
-      </svg>
-      <span>Subscribe via RSS</span>
-    </a>
+    <div class="site-footer-meta">
+      {{ if .IsHome }}
+        {{/* 首页访问量（Firebase views_home，首屏走快照兜底） */}}
+        <span class="site-footer-views" title="home page views">
+          <span class="site-footer-views__eye" aria-hidden="true">{{ partial "icon.html" "eye" }}</span>
+          <span class="site-footer-views__num">
+            <span
+              id="views_home"
+              {{ if hugo.Data.counter_snapshot }}data-counter-cached="true"{{ else }}class="animate-pulse"{{ end }}
+              title="home views">{{ if hugo.Data.counter_snapshot }}{{ index hugo.Data.counter_snapshot.counts "views_home" | default 0 }}{{ else }}···{{ end }}</span>
+          </span>
+          <span class="site-footer-views__label">views</span>
+        </span>
+      {{ end }}
+
+      {{/* RSS feed 入口（2026-07-04）——only one change vs theme */}}
+      <a
+        href="/index.xml"
+        class="site-footer-rss"
+        title="Subscribe via RSS"
+        aria-label="Subscribe via RSS">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          width="14"
+          height="14"
+          aria-hidden="true">
+          <path d="M4 11a9 9 0 0 1 9 9"></path>
+          <path d="M4 4a16 16 0 0 1 16 16"></path>
+          <circle cx="5" cy="19" r="1"></circle>
+        </svg>
+        <span>Subscribe via RSS</span>
+      </a>
+    </div>
 
     {{/* Theme attribution */}}
     {{ if .Site.Params.footer.showThemeAttribution | default true }}

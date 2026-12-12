@@ -1,0 +1,45 @@
+{{/*
+  Partial: profile-header
+  ----------------------------------------------------------------
+  首页与 /about/ 共用的个人头部区块：
+  - 头像 + 名称 / 角色 / 地点
+  - iOS 液态玻璃联系方式（about-contact.html）
+  - 站点统计摘要（site-stats.html）
+
+  参数：
+  - page       : 当前 Page 上下文（默认取传入根上下文）
+  - headingTag : 名称标签（首页传 "h1"，About 页默认 "h2"，确保单 H1 与层级连续）
+  ----------------------------------------------------------------
+*/}}
+{{ $page := . }}
+{{ $headingTag := "h2" }}
+{{ if reflect.IsMap . }}
+  {{ $page = .page }}
+  {{ with .headingTag }}{{ $headingTag = . }}{{ end }}
+{{ end }}
+
+<div class="about-profile">
+  <div class="about-profile-row">
+    <img
+      class="about-avatar"
+      src="/image/melody.webp"
+      alt="lyrumu"
+      width="144"
+      height="144"
+      loading="eager"
+      decoding="async"
+      fetchpriority="high" />
+    <div class="about-profile-text">
+      {{ if eq $headingTag "h1" }}
+      <h1 class="about-name">lyrumu</h1>
+      {{ else }}
+      <h2 class="about-name">lyrumu</h2>
+      {{ end }}
+      <p class="about-role">Student·Developer(Beginner)</p>
+      <p class="about-location">Hangzhou,Zhejiang,China</p>
+    </div>
+  </div>
+
+  {{ partial "about-contact.html" $page }}
+</div>
+{{ partial "site-stats.html" $page }}

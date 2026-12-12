@@ -1,25 +1,8 @@
 # =============================================================================
-# 首页 masthead 配置
-# 当前只保留首页真实在用的字段：
-# - kicker / epigraph
-# - headline / description / explore_label（首帧主文案与滚动提示）
-# - avatar / show_stats
-# - repo_url（顶栏 GitHub 按钮）
-# 颜色统一走 assets/css/_01_tokens.css，全站一起改。
+# 站点顶栏品牌与仓库配置（原首页封面已移除，仅保留顶栏共用字段）
+# - avatar   : 全站顶部导航品牌头像
+# - repo_url : 顶栏 GitHub 按钮链接
 # =============================================================================
 cover:
-  kicker: "PRO TEMPLUM"
-  epigraph: ""
-  headline: |-
-    I keep what I learn,
-    build, and listen to.
-  description: >-
-    A blog by lyrumu — a student and developer in Hangzhou CN,
-    collecting practical notes, small projects, and the quiet details of everyday life.
-  explore_label: "Scroll to open the content"
-
-  # 这里只控制首页是否显示站点统计；实际统计逻辑在 layouts/partials/site-stats.html
-  show_stats: true
-  # 全站顶部导航品牌头像；首页封面不再重复显示
   avatar: "image/melody.webp"
   repo_url: "https://github.com/lyrumu/lyrumu-site"

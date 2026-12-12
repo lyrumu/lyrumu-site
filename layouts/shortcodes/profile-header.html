@@ -1,0 +1,7 @@
+{{/*
+  Shortcode: profile-header
+  ----------------------------------------------------------------
+  /about/ 内容页调用的个人头部区块，与首页共用 layouts/partials/profile-header.html。
+  用法：{{< profile-header >}}
+*/}}
+{{ partial "profile-header.html" (dict "page" .Page "headingTag" "h2") }}

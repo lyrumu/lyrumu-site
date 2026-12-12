@@ -1,107 +1,14 @@
 {{/*
-  Home cover + Blowfish recent content
+  Home profile header + Blowfish recent content
   ----------------------------------------------------------------
-  设计语言：暖白衬线 · 音乐底片 · 首页式导览
-  数据来源：data/cover.yaml + Hugo RegularPages
+  首页顶部复用 /about/ 的个人头部区块（头像 + 简介 + 联系方式 + site-stats），
+  正文保持 Recent ⇄ Popular 文章流；首页浏览量 views_home 迁至页脚渲染。
   ----------------------------------------------------------------
 */}}
-{{ $cfg := index hugo.Data "cover" "cover" }}
-{{ $cfg = default (dict
-  "kicker" ""
-  "epigraph" ""
-  "headline" "lyrumu"
-  "description" ""
-  "explore_label" "Scroll to explore"
-  "show_stats" false
-) $cfg }}
-
-{{/*
-  调色板：用 <style> 块写而不是 inline `style=""`
-  原因：CSS specificity — inline 属性 (1,0,0,0) 比 `html.dark .cover-page` (0,2,0) 高，
-  会盖掉暗色覆写，导致封面"叠"在主题切换之上。
-  <style> 块里的 `.cover-page` 只有 (0,1,0)，暗色覆写可以稳定赢。
-
-  v4 约定：首页封面颜色全部派生自全局变量（--bg-base / --line / --accent 等）。
-  这样改一个全局变量，封面 + 后续页面 + blowfish utility 全部一起变化。
-*/}}
-<style class="cover-palette">
-  .cover-page {
-    --pal-bg-from: var(--bg-base);
-    --pal-bg-to:   var(--bg-deep);
-    --pal-title:   var(--fg-base);
-    --pal-sub:     var(--fg-mute);
-    --pal-kicker:  var(--fg-soft);
-    --pal-line:    var(--line);
-    --pal-epi:     var(--fg-soft);
-    --pal-accent:  var(--accent);
-  }
-</style>
-
-<div class="cover-page" data-cover-scroll>
-  <div class="cover-content">
-    <section class="cover-masthead">
-      <div class="cover-header-rail">
-        <div class="cover-masthead-meta">
-          {{ with $cfg.kicker }}
-          <p class="cover-kicker">{{ . }}</p>
-          {{ else }}
-          <p class="cover-kicker">PRO TEMPLUM</p>
-          {{ end }}
-
-          {{/* view_home 仍由 Firebase 原逻辑接管，只移动视觉位置。 */}}
-          <div class="cover-views-meta" title="home page views">
-            <span class="cover-views-figure">
-              <span class="cover-views-num">
-                <span
-                  id="views_home"
-                  {{ if hugo.Data.counter_snapshot }}data-counter-cached="true"{{ else }}class="animate-pulse"{{ end }}
-                  title="home views">{{ if hugo.Data.counter_snapshot }}{{ index hugo.Data.counter_snapshot.counts "views_home" | default 0 }}{{ else }}···{{ end }}</span>
-              </span>
-              <span class="cover-views-eye" aria-hidden="true">{{ partial "icon.html" "eye" }}</span>
-            </span>
-          </div>
-        </div>
-
-        {{ with $cfg.epigraph }}<p class="cover-epigraph">{{ . }}</p>{{ end }}
-
-        {{/* 保留 site-stats 原有数据与实时天数逻辑。 */}}
-        {{ if $cfg.show_stats }}
-        <div class="cover-stats">
-          {{ partial "site-stats.html" . }}
-        </div>
-        {{ end }}
-      </div>
-    </section>
-
-    {{/* 古典装饰分隔符 */}}
-    <div class="cover-divider" aria-hidden="true">
-      <span class="cover-divider-rule"></span>
-      <span class="cover-divider-mark">✦</span>
-      <span class="cover-divider-rule"></span>
-    </div>
-
-    {{/* 音乐层轻微视差；封面和近期内容整块模糊过渡，保持正常文档流。 */}}
-    <div class="cover-music-camera" aria-hidden="true">
-      <span class="cover-music-hover-area" data-cover-interaction></span>
-      <div class="cover-music-field" aria-hidden="true">
-        <canvas class="cover-music-field__stardust" data-cover-stardust aria-hidden="true"></canvas>
-        <div class="cover-music-field__disc">
-          <canvas class="cover-music-field__lattice" data-cover-lattice aria-hidden="true"></canvas>
-          <noscript>
-            <svg class="cover-music-field__fallback" viewBox="0 0 400 400" fill="none" stroke="currentColor" aria-hidden="true">
-              <circle cx="200" cy="200" r="176" stroke-width="1" stroke-dasharray="2 6" opacity="0.45" />
-              <circle cx="200" cy="200" r="136" stroke-width="1" stroke-dasharray="2 6" opacity="0.38" />
-              <circle cx="200" cy="200" r="96" stroke-width="1" stroke-dasharray="2 6" opacity="0.32" />
-              <circle cx="200" cy="200" r="16" stroke-width="1" opacity="0.35" />
-            </svg>
-          </noscript>
-        </div>
-      </div>
-    </div>
-
-    {{ partial "home/cover-intro.html" $cfg }}
-  </div>
-</div>
+<section class="home-profile" aria-label="Profile">
+  {{ partial "profile-header.html" (dict "page" . "headingTag" "h1") }}
+</section>
+<div class="section-rule not-prose" aria-hidden="true">✦</div>
 {{ with .Content }}<section class="prose dark:prose-invert max-w-full">{{ . }}</section>{{ end }}
 <section id="home-recent" class="home-recent" aria-label="Recent content" tabindex="-1">
   {{ partial "recent-articles/main.html" . }}

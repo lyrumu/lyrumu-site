@@ -1,31 +1,8 @@
-/* Hallmark · genre: editorial · macrostructure: Split Studio · tone: restrained · anchor hue: terracotta · refinement: full-viewport ornament-free cover · pre-emit critique: P5 H5 E5 S5 R5 V3 */
 /* =============================================================================
-   _cover.css — 首页封面（保留古典封面气质，但重构为真正的首页）
+   _08_cover.css — 首页专属样式（profile-header + Recent ⇄ Popular 文章流）
    ----------------------------------------------------------------------------
-   来源：原 custom.css §1 - §13, §18, §19, §20
-   ----------------------------------------------------------------------------
-  本文件包含首页封面的完整外观：
-    1.  首页沿用全站版心（保留主题原生 header）
-    2.  全屏透明画布（底色沿用内页相同的 body 背景）
-    3.  顶部信息带与音乐唱片底片
-    4.  共享的 Splitting 基础与 cover-fade 关键帧位于 _04_hero.css
+   仅在首页打入 cover.bundle.css；旧全屏封面与音符盘样式已移除。
    ============================================================================= */
-
-/* =============================================================================
-   1. 首页：保留主题原生 header，并沿用全站相同版心
-   ============================================================================= */
-body.is-cover-page main#main-content {
-  padding-top: 0;
-}
-
-/* 只在视口裁剪；限宽 body 必须允许全屏封面越过版心。 */
-html.is-cover-page {
-  overflow-x: clip;
-}
-
-body.is-cover-page .min-h-\[148px\] {
-  min-height: 5.1rem;
-}
 
 body.is-cover-page main#main-content > article {
   max-width: none;
@@ -33,408 +10,99 @@ body.is-cover-page main#main-content > article {
   margin: 0;
 }
 
-/* 首页近期内容之后的页脚不再额外叠加上边距。 */
-body.is-cover-page #site-footer {
-  margin-top: 0;
+/* 与内页（_04_hero.css）保持一致的 fixed header 占位，避免落回主题默认 148px 空白 */
+body.is-cover-page .min-h-\[148px\] {
+  min-height: 3.5rem;
 }
-
-/* 浅色交界更敏感，收紧页脚星型分隔线下距；深色主题维持当前已确认效果。 */
-html:not(.dark) body.is-cover-page #site-footer .site-footer-divider {
-  margin-bottom: 1.25rem;
-}
-
-/* =============================================================================
-   2. 封面页：全屏画布
-   ============================================================================= */
-.cover-page {
-  /* 全视口展台；header 仍保留主题原生版心。 */
-  --cover-header-height: 5.1rem;
-  --cover-pad-inline: clamp(1.1rem, 2vw, 1.8rem);
-  --cover-music-blue: #6f85ad;
-  --cover-music-sage: #879a78;
-  --cover-music-rose: #b76e79;
-  position: relative;
-  width: 100vw;
-  max-width: none;
-  margin-left: calc(50% - 50vw);
-  margin-top: calc(var(--cover-header-height) * -1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  overflow-x: clip;
-  isolation: isolate;
-  border-radius: 0;
-  min-height: 100svh;
-  padding: 0 var(--cover-pad-inline);
-}
-
-/* =============================================================================
-   3. 封面页：内容容器
-   ============================================================================= */
-.cover-content {
-  position: relative;
-  z-index: 5;
-  width: 100%;
-  max-width: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-height: 100svh;
-  margin-top: 0;
-  padding-top: var(--cover-header-height);
-  padding-bottom: clamp(1.1rem, 2.4vh, 1.8rem);
-  isolation: isolate;
-}
-
-html.dark .cover-page {
-  --cover-music-blue: #8fa6d4;
-  --cover-music-sage: #a7b995;
-  --cover-music-rose: #d89aa2;
-}
-
-/* =============================================================================
-   4.1 原型音乐底片：唱片 + 五线谱 + 双轨道 + 四个音符
-   ============================================================================= */
-.cover-music-camera {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.cover-music-field {
-  position: absolute;
-  left: 74%;
-  top: 46%;
-  z-index: 0;
-  width: min(82vw, 66rem);
-  aspect-ratio: 1.55;
-  pointer-events: none;
-  --cover-music-detail-opacity: 0.62;
-  transform: translate(-50%, -50%);
-  /* 右缘渐隐：field 超出视口的部分淡出，避免边缘被视口硬切；起点设在 82% 以保留完整主盘面。 */
-  -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent 99%);
-  mask-image: linear-gradient(90deg, #000 82%, transparent 99%);
-}
-
-html.dark .cover-music-field {
-  --cover-music-detail-opacity: 0.62;
-}
-
-/* 只淡化谱线与音符，盘面保留 demo 的彩色渐变，避免父子透明度叠乘。 */
-html:not(.dark) .cover-music-field {
-  --cover-music-detail-opacity: 0.76;
-}
-
-.cover-content > :not(.cover-music-camera) {
-  z-index: 2;
-}
-
-.cover-music-field__disc {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(44vw, 34rem);
-  aspect-ratio: 1;
-  pointer-events: none;
-  transform: translate(-50%, -50%) translate3d(var(--cover-pointer-x, 0px), var(--cover-pointer-y, 0px), 0);
-}
-
-.cover-music-field__lattice,
-.cover-music-field__fallback {
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.cover-music-field__fallback {
-  color: var(--cover-music-blue);
-}
-
-.cover-music-field__stardust {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  transform: translate3d(calc(var(--cover-pointer-x, 0px) * -0.45), calc(var(--cover-pointer-y, 0px) * -0.45), 0);
-}
-
-.cover-music-hover-area {
-  position: absolute;
-  inset: 7% 0 17% 45%;
-  pointer-events: none;
-}
-
-/* =============================================================================
-   4. 上方 masthead
-   ============================================================================= */
-.cover-masthead {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.cover-header-rail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.85rem;
-  width: fit-content;
-  max-width: 100%;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--pal-line, var(--line)) 72%, transparent);
-  border-radius: 0.8rem;
-  background: color-mix(in srgb, var(--pal-bg-from, var(--bg-base)) 82%, transparent);
-}
-
-.cover-masthead-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 0.8rem;
-  margin: 0;
-}
-
-.cover-kicker {
-  font-family: var(--font-serif-display);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.42em;
-  text-transform: uppercase;
-  color: var(--pal-kicker, var(--fg-soft));
-  margin: 0;
-  font-feature-settings: "smcp" on;
-}
-
-.cover-epigraph {
-  font-family: var(--font-serif-body);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(0.92rem, 1.2vw, 1.05rem);
-  color: color-mix(in srgb, var(--pal-epi, var(--fg-soft)) 80%, var(--pal-title, var(--fg-base)) 20%);
-  margin: 0;
-  max-width: none;
-  line-height: 1.3;
-  opacity: 1;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.cover-stats {
-  flex: 0 1 auto;
-  width: auto;
-  min-width: 0;
-  margin: 0;
-  padding-left: 0.85rem;
-  border-left: 1px solid color-mix(in srgb, var(--pal-line, var(--line)) 78%, transparent);
-  opacity: 0.68;
-}
-
-.cover-stats .site-stats {
-  justify-content: flex-end;
-  gap: 0.35rem clamp(0.5rem, 1.25vw, 0.9rem);
-  margin-top: 0;
-  font-size: clamp(0.72rem, 0.9vw, 0.84rem);
-  line-height: 1.3;
-  text-align: right;
-  color: var(--pal-sub, var(--fg-mute));
-}
-
-.cover-stats .site-stats-num {
-  color: var(--pal-sub, var(--fg-mute));
-}
-
-/* =============================================================================
-   6. 封面页：古典分隔符
-   ============================================================================= */
-.cover-divider {
-  margin: 1.95rem 0 1.5rem;
-  width: 100%;
-  opacity: 1;
-}
-
-@media (max-width: 720px) {
+@media (max-width: 852px) {
   body.is-cover-page .min-h-\[148px\] {
-    min-height: 4.5rem;
-  }
-  .cover-content {
-    min-height: 0;
-    padding-top: var(--cover-header-height);
-    padding-bottom: 1.25rem;
-  }
-  .cover-page {
-    --cover-header-height: 4.5rem;
-    --cover-pad-inline: 0.95rem;
-    border-radius: 0;
-    min-height: 0;
-    padding-inline: 0.95rem;
-  }
-  .cover-content,
-  .cover-masthead {
-    width: 100%;
-  }
-  .cover-header-rail {
-    align-items: center;
-    gap: 0.35rem 0.6rem;
-    padding: 0.5rem 0.6rem;
-  }
-  .cover-stats {
-    width: auto;
-    margin-left: 0;
-    padding-left: 0;
-    border-left: 0;
-  }
-  .cover-stats .site-stats {
-    justify-content: flex-start;
-    gap: 0.3rem 0.6rem;
-    font-size: 0.76rem;
-    text-align: left;
-  }
-  .cover-epigraph {
-    text-align: left;
-    white-space: normal;
-  }
-  .cover-divider {
-    margin: 1.15rem 0 0.85rem;
-  }
-  .cover-music-field {
-    left: 64%;
-    top: 54%;
-    width: 120vw;
-    --cover-music-detail-opacity: 0.5;
-    /* 小屏唱片占 field 比例更大（右缘 ~77%），衰减起点后移避免削到唱片。 */
-    -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent 100%);
-    mask-image: linear-gradient(90deg, #000 82%, transparent 100%);
-  }
-  html.dark .cover-music-field {
-    --cover-music-detail-opacity: 0.5;
-  }
-  html:not(.dark) .cover-music-field {
-    --cover-music-detail-opacity: 0.62;
-  }
-  .cover-music-field__disc {
-    width: 21rem;
+    min-height: 4.25rem;
   }
 }
 
-/* =============================================================================
-   9. 封面 view_home 数据展示（Firebase 后端驱动 · 顶左角）
-   ----------------------------------------------------------------------------
-   - 数据：Firestore `views/views_home` 文档的 `views` 字段
-   - 注入：layouts/partials/vendor.html 自动
-     （kind=home → data-views="views_home"）
-   - 渲染：assets/js/firebase.js 用 onSnapshot 实时回写 views_home；
-     assets/js/counter-cache.js 在实时值未到达时提供已有缓存兜底
-   - 加载骨架：复用 notes meta/views.html 的视觉语言（无字 placeholder），
-     但用 cover 同款字体（Fraunces 衬线数字）+ 自定义 placeholder 颜色
-     避免与正文 meta 重复
-   - 不包卡片、不包边框，仅「数字 + eye 图标」一行
-   - 位置：与 cover-kicker 共用 cover-masthead-meta 眉题行；仍保持正常文档流，
-     不使用 absolute，避免与顶部信息带或头像重叠。
-   ============================================================================= */
-.cover-views-meta {
-  margin: 0;
-  display: inline-flex;
-  align-items: baseline;
-  line-height: 1;
-  opacity: 0.78;
+.home-profile {
+  padding-block: clamp(0.75rem, 2vw, 1.5rem) clamp(1.5rem, 3vw, 2.25rem);
 }
 
-.cover-masthead-meta .cover-views-meta {
-  padding-left: 0.8rem;
-  border-left: 1px solid color-mix(in srgb, var(--pal-line, var(--line)) 78%, transparent);
+.home-profile .about-name {
+  line-height: 1.15;
 }
 
-/* 数字 + eye 图标 的紧凑单元 */
-.cover-views-figure {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.35rem;
+.home-profile .site-stats {
+  justify-content: center;
+  margin-top: 1.5rem;
 }
 
-/* 衬线小字号数字（克制尺寸，不抢标题）
-   - 外层 wrapper 承载"数据加载完成后的最终样式"（firebase.js 的
-     toggleLoaders 不会触碰这一层，所以样式不会被 toggle 走）
-   - 内层 span（id="views_home"）只承载加载骨架（animate-pulse），
-     firebase.js 拉数据后会被 toggleLoaders 自动移除 */
-.cover-views-num {
-  display: inline-block;
-  min-width: 2.4ch;
+@media (max-width: 480px) {
+  .home-profile {
+    padding-block: 0.5rem 1.25rem;
+  }
+  .home-profile .about-avatar {
+    width: 112px;
+    height: 112px;
+  }
+  .home-profile .site-stats {
+    margin-top: 1.15rem;
+    gap: 0.35rem 0.5rem;
+    font-size: 0.85rem;
+  }
+}
+
+.home-recent {
+  --home-recent-inset: clamp(1.5rem, 3.5vw, 2.5rem);
+  position: relative;
+  padding-block: var(--home-recent-inset) clamp(2rem, 5vw, 3.5rem);
+  scroll-margin-top: max(1rem, calc(6rem - var(--home-recent-inset)));
+}
+
+.home-recent > h2 {
+  margin-block: 0 clamp(1.5rem, 3vw, 2.25rem);
   font-family: var(--font-serif-display);
-  font-weight: 400;
-  font-style: normal;
-  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
-  font-variation-settings: "opsz" 60, "SOFT" 50;
-  font-feature-settings: "lnum", "tnum";
-  letter-spacing: 0.005em;
-  line-height: 1;
-  color: color-mix(in srgb, var(--pal-sub, var(--fg-mute)) 88%, var(--pal-title, var(--fg-base)) 12%);
-  text-align: left;
-  vertical-align: baseline;
-}
-.cover-views-num > span {
-  /* 内层加载元素：继承外层字号/字体，自己只管"骨架视觉" */
-  display: inline-block;
-  font: inherit;
-  font-variation-settings: inherit;
-  letter-spacing: inherit;
-  vertical-align: baseline;
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
 }
 
-/* Firebase 注入数据前的兜底占位
-   - 复用 Tailwind animate-pulse（已通过 theme.css 编译进来）
-   - 内层 span 透明文字 + 浅色背景 = 闪烁骨架
-   - 颜色走项目调色板，不与正文 meta 重复 */
-.cover-views-num > span.animate-pulse {
-  color: transparent;
-  background-color: color-mix(in srgb, var(--pal-kicker, var(--fg-soft)) 32%, transparent);
-  border-radius: 0.3rem;
-  padding: 0 0.15em;
-  height: 0.85em;
-  line-height: 0.85;
-  min-width: 2.2ch;
-  vertical-align: 0.05em;
-  animation: var(--animate-pulse, pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite);
-}
-html.dark .cover-views-num > span.animate-pulse {
-  background-color: color-mix(in srgb, var(--pal-kicker, var(--fg-soft)) 24%, transparent);
+.home-recent-grid {
+  gap: 2rem 1.5rem;
 }
 
-/* eye 图标 — 与数字轻微抬升对齐，accent 但更低 opacity */
-.cover-views-eye {
+.home-recent-grid .cover-card__pin {
+  display: none;
+}
+
+.home-feed-toggle {
   display: inline-flex;
   align-items: center;
-  color: var(--pal-accent, var(--accent));
-  opacity: 0.7;
-  font-size: 0.85em;
-  line-height: 1;
-  transform: translateY(0.05em);
-}
-.cover-views-eye svg {
-  width: 1em;
-  height: 1em;
-  fill: currentColor;
-  stroke: none;
+  gap: 0.5em;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
 }
 
-/* reduced-motion：禁用加载骨架闪烁。 */
-@media (prefers-reduced-motion: reduce) {
-  .cover-views-num > span.animate-pulse {
-    animation: none;
-  }
+.home-feed-toggle:not(:disabled) {
+  cursor: pointer;
 }
 
-/* 移动端：小屏字号微调 */
-@media (max-width: 720px) {
-  .cover-views-meta {
-    margin-bottom: 0.5rem;
-  }
-  .cover-views-num {
-    font-size: 1rem;
-    min-width: 2.2ch;
-  }
+.home-feed-toggle:not(:disabled):hover {
+  color: var(--accent-text);
+}
+
+.home-feed-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.home-feed-toggle [data-feed-icon] {
+  font-family: var(--font-sans);
+  font-size: 0.6em;
+  opacity: 0.6;
+}
+
+.home-feed-status {
+  margin-block: -0.75rem 1.5rem;
+  color: var(--fg-mute);
 }

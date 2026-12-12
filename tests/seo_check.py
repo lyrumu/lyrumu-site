@@ -338,7 +338,8 @@ def check(root):
     assert "inset(7px -48px -48px -48px)" in css and "inset(0 -48px -48px -48px)" in css
     life_html = (root / "life/index.html").read_text()
     assert "life-sub-cover--light" in life_html and "life-sub-cover--light" in css
-    for rel in ("index.html", "life/index.html", "friends/index.html", "notes/index.html", "works/index.html"):
+    assert home.count("site-footer-divider") == 1 and home.count("section-rule") == 2
+    for rel in ("life/index.html", "friends/index.html", "notes/index.html", "works/index.html"):
         html = (root / rel).read_text()
         assert html.count("site-footer-divider") == 1 and html.count("section-rule") == 1, rel
     about_html = (root / "about/index.html").read_text()
