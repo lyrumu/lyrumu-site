@@ -12,6 +12,13 @@
     <script src="{{ $notesArchive.RelPermalink }}" integrity="{{ $notesArchive.Data.Integrity }}" defer></script>
   {{ end }}
 {{ end }}
+{{ $enableToc := .Params.showTableOfContents | default (site.Params.article.showTableOfContents | default false) }}
+{{ if and .IsPage $enableToc (in .TableOfContents "<ul") }}
+  {{ with resources.Get "js/toc-enhance.js" }}
+    {{ $tocEnhance := . | resources.Minify | resources.Fingerprint "sha512" }}
+    <script src="{{ $tocEnhance.RelPermalink }}" integrity="{{ $tocEnhance.Data.Integrity }}" defer></script>
+  {{ end }}
+{{ end }}
 {{ if .IsHome }}
   {{ $homeFeed := resources.Get "js/home-feed.js" | resources.Minify | resources.Fingerprint "sha512" }}
   <script src="{{ $homeFeed.RelPermalink }}" integrity="{{ $homeFeed.Data.Integrity }}" defer></script>

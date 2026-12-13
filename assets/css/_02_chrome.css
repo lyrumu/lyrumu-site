@@ -720,17 +720,28 @@ html.dark body.is-music-page h1.page-title::after {
 }
 
 /* =============================================================================
-   TOC（目录）
+   TOC（目录）与标题锚点定位
    ============================================================================= */
+/* 覆写 Blowfish 默认 -150px 锚点偏移，匹配本站收紧后的固定顶栏高度（无 JS 直达 hash 也精准） */
+.anchor {
+  top: -5.5rem;
+}
+
+.toc-right {
+  max-height: calc(100vh - 9.5rem);
+}
+
 .toc a,
 #TableOfContents a {
+  display: block;
   font-family: var(--font-serif-display);
   font-size: 0.82rem;
+  line-height: 1.5;
   color: var(--fg-mute);
   text-decoration: none;
-  border-left: 1px solid transparent;
-  padding-left: 0.6rem;
-  transition: color 0.25s, border-color 0.25s;
+  border-left: 1.5px solid transparent;
+  padding: 0.16rem 0 0.16rem 0.65rem;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 .toc a:hover,
 #TableOfContents a:hover,
@@ -740,6 +751,10 @@ html.dark body.is-music-page h1.page-title::after {
   border-left-color: var(--accent);
 }
 @media (max-width: 1023px) {
+  /* 移动端需同时避开固定顶栏（~64px）与吸顶折叠 TOC 条（~46px） */
+  .anchor {
+    top: -8.25rem;
+  }
   header#single_header,
   .single-toc-col,
   .single-main-col,
@@ -766,24 +781,54 @@ html.dark body.is-music-page h1.page-title::after {
     -webkit-backdrop-filter: blur(10px) saturate(130%);
     box-shadow: 0 6px 18px -12px color-mix(in srgb, var(--fg-base) 22%, transparent);
   }
-  .prose details.toc-inside > summary {
+  .prose details.toc-inside > summary.toc-inside__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    list-style: none;
     margin: 0;
     padding: 0.65rem 0.95rem;
     background: transparent;
     color: var(--fg-base);
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 500;
+    user-select: none;
   }
-  .prose details.toc-inside > div {
+  .prose details.toc-inside > summary.toc-inside__summary::-webkit-details-marker {
+    display: none;
+  }
+  .toc-inside__chevron {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    color: var(--fg-mute);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+  }
+  details.toc-inside[open]:not(.is-closing) .toc-inside__chevron {
+    transform: rotate(180deg);
+    color: var(--accent-text);
+  }
+  .prose details.toc-inside > .toc-inside__panel {
     margin: 0;
     padding: 0.35rem 0.95rem 0.75rem;
     border-inline-start: 0;
     border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
-    max-height: 55vh;
+    max-height: 52vh;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .prose details.toc-inside ul {
     margin: 0.25rem 0;
+  }
+  .prose details.toc-inside li a {
+    padding-block: 0.28rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc-inside__chevron {
+    transition: none !important;
   }
 }
 

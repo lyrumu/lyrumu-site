@@ -78,7 +78,6 @@
   margin: 0;
   color: var(--fg-base);
   font-variation-settings: "opsz" 144, "SOFT" 50;
-  text-wrap: balance;
 }
 
 .page-subtitle {
@@ -92,9 +91,10 @@
   line-height: 1.4;
 }
 
-/* Splitting 共享基础样式见本文件后部的 .splitting .word/.char。 */
+/* Splitting 共享基础样式见本文件后部的 .splitting .word/.char。
+   .word 必须 nowrap：避免移动端浏览器在字体加载/重排期间把相邻 inline-block .char 从首字母后拆行。 */
 .page-title .word,
-.page-kicker .word { display: inline-block; vertical-align: bottom; }
+.page-kicker .word { display: inline-block; vertical-align: bottom; white-space: nowrap; }
 .page-title .char,
 .page-kicker .char {
   display: inline-block;

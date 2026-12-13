@@ -55,9 +55,8 @@
 
 /* -----------------------------------------------------------------------------
    卷首精选区（weight < 0，沿用现款 .article-link--cover-card）
-   尽量在任意宽度下保持单行平铺不换行：
+   - <=640px：单列纵向排布，全部直接可见，无需横向滑动
    - >=641px：三列同行（1/2 篇时按篇数对称）
-   - <=640px：横向单行滚动，避免折成多排
    -------------------------------------------------------------------------- */
 .notes-featured {
   margin-top: 1.25rem;
@@ -65,21 +64,12 @@
 
 .notes-featured__grid {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(14.5rem, 78%);
+  grid-template-columns: 1fr;
   gap: 1rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-}
-.notes-featured__grid::-webkit-scrollbar {
-  display: none;
 }
 
 .notes-featured__grid .article-link--cover-card {
   height: 13.5rem;
-  scroll-snap-align: start;
 }
 
 .notes-featured__grid .cover-card__title {
@@ -92,12 +82,8 @@
   }
 
   .notes-featured__grid {
-    grid-auto-flow: row;
-    grid-auto-columns: unset;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(0.85rem, 1.8vw, 1.5rem);
-    overflow-x: visible;
-    scroll-snap-type: none;
   }
 
   .notes-featured__grid:has(> :nth-child(2):last-child) {

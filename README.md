@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://lyrumu.top">
-    <img src="static/image/readme-cover-rounded.png" alt="Preview of lyrumu's personal blog" />
+    <img src="static/image/og-cover.png" alt="Preview of lyrumu's personal blog" />
   </a>
 </p>
 

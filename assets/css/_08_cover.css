@@ -21,7 +21,11 @@ body.is-cover-page .min-h-\[148px\] {
 }
 
 .home-profile {
-  padding-block: clamp(0.75rem, 2vw, 1.5rem) clamp(1.5rem, 3vw, 2.25rem);
+  padding-block: clamp(0.75rem, 2vw, 1.5rem) clamp(0.75rem, 1.5vw, 1.1rem);
+}
+
+.home-profile + .section-rule {
+  margin: clamp(0.85rem, 1.6vw, 1.25rem) 0;
 }
 
 .home-profile .about-name {
@@ -35,7 +39,7 @@ body.is-cover-page .min-h-\[148px\] {
 
 @media (max-width: 480px) {
   .home-profile {
-    padding-block: 0.5rem 1.25rem;
+    padding-block: 0.5rem 0.65rem;
   }
   .home-profile .about-avatar {
     width: 112px;
@@ -49,7 +53,7 @@ body.is-cover-page .min-h-\[148px\] {
 }
 
 .home-recent {
-  --home-recent-inset: clamp(1.5rem, 3.5vw, 2.5rem);
+  --home-recent-inset: clamp(0.75rem, 1.6vw, 1.2rem);
   position: relative;
   padding-block: var(--home-recent-inset) clamp(2rem, 5vw, 3.5rem);
   scroll-margin-top: max(1rem, calc(6rem - var(--home-recent-inset)));
