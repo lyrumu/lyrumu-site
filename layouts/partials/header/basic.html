@@ -83,7 +83,9 @@
       if (!mainmenu) return;
 
       const path = window.location.pathname;
-      const links = mainmenu.querySelectorAll('a[href="' + path + '"]');
+      const links = Array.from(mainmenu.querySelectorAll("a[href]")).filter(function (link) {
+        return link.getAttribute("href") === path;
+      });
 
       links.forEach(function (link) {
         const targets = link.querySelectorAll("span");

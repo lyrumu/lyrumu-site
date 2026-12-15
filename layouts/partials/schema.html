@@ -8,15 +8,15 @@
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": {{ site.Home.Permalink | safeURL }},
-    "name": "{{ .Site.Title | safeJS }}",
+    "name": {{ .Site.Title | jsonify | safeJS }},
     "alternateName": ["lyrumu", "lyrumu.top"],
-    {{ with .Site.Params.description }}"description": "{{ . | safeJS }}",{{ end }}
+    {{ with .Site.Params.description }}"description": {{ . | jsonify | safeJS }},{{ end }}
     {{ with .Site.Language.Locale }}"inLanguage": "{{ . }}",{{ end }}
     "url": {{ site.Home.Permalink | safeURL }},
     {{ with .Site.Params.keywords }}"keywords": {{ . }},{{ end }}
     "publisher" : {
       "@type": "Person",
-      "name": "{{ .Site.Params.Author.name | safeJS }}",
+      "name": {{ .Site.Params.Author.name | jsonify | safeJS }},
       "url": {{ site.Home.Permalink | safeURL }},
       "sameAs": [
         "https://github.com/lyrumu",
@@ -39,16 +39,16 @@
     {
     "@context": "https://schema.org",
     "@type": "Article",
-    "articleSection": "{{ (site.GetPage .Section).Title | safeJS }}",
-    "name": "{{ .Title | safeJS }}",
-    "headline": "{{ .Title | safeJS }}",
-    {{ with .Description }}"description": "{{ . | safeJS }}",{{ end }}
+    "articleSection": {{ (site.GetPage .Section).Title | jsonify | safeJS }},
+    "name": {{ .Title | jsonify | safeJS }},
+    "headline": {{ .Title | jsonify | safeJS }},
+    {{ with .Description }}"description": {{ . | jsonify | safeJS }},{{ end }}
     {{ with $articleImage }}"image": {{ . }},{{ end }}
     {{ with .Site.Language.Locale }}"inLanguage": "{{ . }}",{{ end }}
     "url" : {{ .Permalink }},
     "author" : {
       "@type": "Person",
-      "name": "{{ .Site.Params.Author.name | safeJS }}",
+      "name": {{ .Site.Params.Author.name | jsonify | safeJS }},
       "url": {{ site.Home.Permalink | safeURL }},
       "sameAs": [
         "https://github.com/lyrumu",
@@ -57,7 +57,7 @@
     },
     "publisher" : {
       "@type": "Person",
-      "name": "{{ .Site.Params.Author.name | safeJS }}",
+      "name": {{ .Site.Params.Author.name | jsonify | safeJS }},
       "url": {{ site.Home.Permalink | safeURL }},
       "sameAs": [
         "https://github.com/lyrumu",
@@ -89,7 +89,7 @@
         {
           "@type": "ListItem",
           "position": {{ $position }},
-          "name": "{{ .Title | safeJS }}",
+          "name": {{ .Title | jsonify | safeJS }},
           "item": {{ .Permalink }}
         },
       {{- end -}}
@@ -97,7 +97,7 @@
       {
         "@type": "ListItem",
         "position": {{ $position }},
-        "name": "{{ .Title | safeJS }}",
+        "name": {{ .Title | jsonify | safeJS }},
         "item": {{ .Permalink }}
       }
     ]

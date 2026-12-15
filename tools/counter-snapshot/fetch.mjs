@@ -16,26 +16,31 @@ const auth = await request(`https://identitytoolkit.googleapis.com/v1/accounts:s
   method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }),
 });
 if (!auth.idToken) throw new Error("Firebase authentication returned no token");
-const counts = {};
+const counts = Object.create(null);
+let skipped = 0;
 for (const collection of ["views", "likes"]) {
-  let pageToken;
+  let pageToken, pages = 0;
   do {
+    if (++pages > 20) throw new Error(`Too many ${collection} pages`);
     const url = new URL(`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/${collection}`);
     url.searchParams.set("pageSize", "1000");
     if (pageToken) url.searchParams.set("pageToken", pageToken);
     const page = await request(url, { headers: { Authorization: `Bearer ${auth.idToken}` } });
     for (const doc of page.documents || []) {
-      const id = decodeURIComponent(doc.name.split("/").pop());
+      let id;
+      try { id = decodeURIComponent(doc.name.split("/").pop()); } catch { skipped++; continue; }
       const raw = doc.fields?.[collection]?.integerValue;
       const value = Number(raw);
       if (!id.startsWith(collection + "_") || typeof raw !== "string" || !/^\d+$/.test(raw) || !Number.isSafeInteger(value)) {
-        throw new Error(`Invalid ${collection} document`);
+        skipped++;
+        continue;
       }
       counts[id] = value;
     }
     pageToken = page.nextPageToken;
   } while (pageToken);
 }
+if (skipped) console.warn(`Counter snapshot skipped ${skipped} invalid document(s)`);
 await mkdir("data", { recursive: true });
 await writeFile("data/counter_snapshot.json.tmp", JSON.stringify({ counts, generatedAt: new Date().toISOString() }));
 await rename("data/counter_snapshot.json.tmp", "data/counter_snapshot.json");

@@ -751,9 +751,9 @@ html.dark body.is-music-page h1.page-title::after {
   border-left-color: var(--accent);
 }
 @media (max-width: 1023px) {
-  /* 移动端需同时避开固定顶栏（~64px）与吸顶折叠 TOC 条（~46px） */
+  /* 移动端需同时避开固定顶栏（~68px）、吸顶折叠 TOC 条（~46px）与 24px 呼吸留白 */
   .anchor {
-    top: -8.25rem;
+    top: -8.75rem;
   }
   header#single_header,
   .single-toc-col,
@@ -767,16 +767,23 @@ html.dark body.is-music-page h1.page-title::after {
     position: sticky;
     top: 4.25rem;
     z-index: 20;
+    margin-block: 0.75rem 1.25rem;
   }
   .prose .toc {
     padding-inline-start: 0;
   }
   .prose details.toc-inside {
-    margin: 0.75rem 0 1.25rem;
+    position: relative;
+    margin: 0;
     padding: 0;
+    border: 0;
+    overflow: visible;
+  }
+  .prose details.toc-inside > summary.toc-inside__summary,
+  .prose details.toc-inside > .toc-inside__panel {
     border: 1px solid var(--line);
     border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--bg-deep) 88%, transparent);
+    background: color-mix(in srgb, var(--bg-deep) 90%, transparent);
     backdrop-filter: blur(10px) saturate(130%);
     -webkit-backdrop-filter: blur(10px) saturate(130%);
     box-shadow: 0 6px 18px -12px color-mix(in srgb, var(--fg-base) 22%, transparent);
@@ -789,7 +796,6 @@ html.dark body.is-music-page h1.page-title::after {
     list-style: none;
     margin: 0;
     padding: 0.65rem 0.95rem;
-    background: transparent;
     color: var(--fg-base);
     font-size: 0.92rem;
     font-weight: 500;
@@ -810,10 +816,10 @@ html.dark body.is-music-page h1.page-title::after {
     color: var(--accent-text);
   }
   .prose details.toc-inside > .toc-inside__panel {
+    position: absolute;
+    inset: calc(100% + 0.35rem) 0 auto;
     margin: 0;
     padding: 0.35rem 0.95rem 0.75rem;
-    border-inline-start: 0;
-    border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
     max-height: 52vh;
     overflow-y: auto;
     overscroll-behavior: contain;

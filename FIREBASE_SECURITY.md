@@ -66,10 +66,16 @@ service cloud.firestore {
     match /views/{document} {
       allow read: if request.auth != null;
       allow create: if request.auth != null
+                    && document.matches('^views_.+$')
+                    && document.size() <= 200
                     && request.resource.data.keys().hasOnly(['views'])
+                    && request.resource.data.views is int
                     && request.resource.data.views == 1;
       allow update: if request.auth != null
+                    && document.matches('^views_.+$')
+                    && document.size() <= 200
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+                    && request.resource.data.views is int
                     && request.resource.data.views == resource.data.views + 1;
     }
 
@@ -77,10 +83,16 @@ service cloud.firestore {
     match /likes/{document} {
       allow read: if request.auth != null;
       allow create: if request.auth != null
+                    && document.matches('^likes_.+$')
+                    && document.size() <= 200
                     && request.resource.data.keys().hasOnly(['likes'])
+                    && request.resource.data.likes is int
                     && request.resource.data.likes == 1;
       allow update: if request.auth != null
+                    && document.matches('^likes_.+$')
+                    && document.size() <= 200
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+                    && request.resource.data.likes is int
                     && (request.resource.data.likes == resource.data.likes + 1
                         || request.resource.data.likes == resource.data.likes - 1)
                     && request.resource.data.likes >= 0;
@@ -97,12 +109,11 @@ service cloud.firestore {
 这份规则的含义：
 
 - `views`
-  - 只能创建为 `1`
-  - 后续每次只能 `+1`
+  - 文档 ID 必须以 `views_` 开头且长度不超过 200 字符（兼容中文文章与标签路径）
+  - 计数必须为整数（`is int`），只能创建为 `1`，后续每次只能 `+1`
 - `likes`
-  - 只能创建为 `1`
-  - 后续只能 `+1` 或 `-1`
-  - 不允许变成负数
+  - 文档 ID 必须以 `likes_` 开头且长度不超过 200 字符
+  - 计数必须为整数（`is int`），只能创建为 `1`，后续只能 `+1` 或 `-1`，不允许变成负数
 - 除了 `views/*` 和 `likes/*`
   - 其他任何文档都不允许读写
 

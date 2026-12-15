@@ -42,7 +42,7 @@
       const top = header && typeof header.getBoundingClientRect === "function" ? Math.max(0, Math.round(header.getBoundingClientRect().bottom)) : 64;
       if ((typeof window.innerWidth === "number" ? window.innerWidth : 1280) >= 1024) return top + 24;
       const sumH = summary && typeof summary.getBoundingClientRect === "function" ? Math.round(summary.getBoundingClientRect().height) : 46;
-      return Math.max(top, 68) + sumH + 16;
+      return Math.max(top, 68) + sumH + 24;
     };
 
     function toggleMobile(open) {

@@ -56,12 +56,12 @@
     });
 
   function render(data) {
-    const totals = data.total || {};
-    const days = (data.contributions || []).slice().sort(function (a, b) {
-      return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
-    });
-    const years = Object.keys(totals)
-      .map(Number)
+    const totals = (data && data.total) || {};
+    const days = (Array.isArray(data && data.contributions) ? data.contributions : [])
+      .filter(function (d) { return d && /^\d{4}-\d{2}-\d{2}$/.test(d.date); })
+      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    const years = Object.keys(totals).map(Number)
+      .filter(function (y) { return Number.isInteger(y) && y >= 2000 && y <= 2100; })
       .sort(function (a, b) { return b - a; }); // 新年份在前
     if (!years.length || !days.length) return false;
 
@@ -159,7 +159,7 @@
     start.setDate(start.getDate() - start.getDay());
 
     const last = parseDate(yearDays[yearDays.length - 1].date);
-    const weeks = Math.floor((last - start) / 86400000 / 7) + 1;
+    const weeks = Math.min(60, Math.max(1, Math.floor((last - start) / 86400000 / 7) + 1));
 
     const grid = document.createElement("div");
     grid.className = "gh-contrib-chart";
@@ -191,16 +191,20 @@
 
     yearDays.forEach(function (d) {
       const dt = parseDate(d.date);
+      const col = weekCol(dt, start);
+      if (col < 0 || col >= weeks) return;
+      const level = Math.min(4, Math.max(0, Math.floor(Number(d.level)) || 0));
+      const count = Number.isFinite(Number(d.count)) ? Math.max(0, Math.floor(Number(d.count))) : 0;
       const cell = document.createElement("span");
       cell.className = "gh-day";
-      cell.setAttribute("data-level", d.level);
+      cell.setAttribute("data-level", String(level));
       cell.title =
-        (d.count === 0
+        (count === 0
           ? "No contributions"
-          : d.count + (d.count === 1 ? " contribution" : " contributions")) +
+          : count + (count === 1 ? " contribution" : " contributions")) +
         " on " + MONTHS[dt.getMonth()] + " " + dt.getDate() + ", " + dt.getFullYear();
       cell.style.gridRow = dt.getDay() + 2;
-      cell.style.gridColumn = weekCol(dt, start) + 2;
+      cell.style.gridColumn = col + 2;
       grid.appendChild(cell);
     });
 

@@ -92,6 +92,7 @@ tests/*
 COVER_CAROUSEL_PLAN.md
 deploy-logs/
 Vault/
+.agents/skills/security-audit/
 
 # -----------------------------------------------------------------------------
 # 日志
