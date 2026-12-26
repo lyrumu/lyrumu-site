@@ -52,6 +52,11 @@ tag_icons:
 
 # 每篇文章的独立配置
 items:
+  - slug: 通过Tailscale+openssh让agent充分利用多台设备资源
+    image: "image/notes/通过Tailscale+openssh让agent充分利用多台设备资源.png"
+    icon: wrench
+    fallback_tag: agent
+
   - slug: cloudflare-unlimited-email
     image: "image/notes/cloudflare-unlimited-email.png"
 

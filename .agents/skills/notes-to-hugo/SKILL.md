@@ -29,7 +29,7 @@ description: 将指定 Obsidian 笔记迁移或整理为 Hugo 文章；保留原
 ## 目标、图片与卡片配图
 
 - **目录与创建**：目录名沿用用户指定或源文件名去 `.md`（仅连续空格改 `-`，保留 Unicode）。新文章用 `hugo new content "notes/<name>/index.md" --kind notes` 创建（不用 `--force`）；更新文章保留原 `date`，有实质更新才启用 `showDateUpdated`。
-- **正文附件**：只复制正文引用的本地附件到目标包 `image/`；将 `![[...]]` 改为带准确 `alt` 的相对 Markdown 链接，默认截图名与不规范文件名统一重命名为语义化 kebab-case 英文名。远程图片不自动下载，必要时先问。
+- **正文附件**：只复制正文引用的本地附件到目标包 `image/`；将 `![[...]]` 改为带准确 `alt` 的相对 Markdown 链接，默认截图名与不规范文件名统一重命名为语义化 kebab-case 英文名。检查副本尺寸与隐私信息：含个人 IP/邮箱/主机名时仅在副本打码；竖长图或超大截图注意展示比例与体积，必要时压缩副本（保持点击放大清晰）。远程图片不自动下载，必要时先问。
 - **卡片配图（默认必做）**：先读 `layouts/partials/article-link/card.html`、`assets/css/_13_notes-card.css`、`data/notes.yaml` 并查看 2–3 张近期配图。做到遮住标题也能一眼识别主题与关键对象，避免通用抽象图标；保持与暖米白底色协调，优先使用原版官方 Logo（可从 `/Applications/*.app/Contents/Resources/*.icns` 提取或官方来源获取），默认无文字/字母/伪代码。主体放 16:9 中央安全区并缩至卡片尺寸核验居中裁切；落盘 `assets/image/notes/<name>.<ext>`（无 `-v2`/`-v3` 后缀）并在 `data/notes.yaml` 添加唯一映射。
 
 ## 完成检查与交付

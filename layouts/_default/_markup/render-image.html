@@ -34,7 +34,7 @@
 
   <div
     class="blur-img-wrapper article-blur-img-frame"
-    style="--blur-img: url('{{ $lqip }}'); aspect-ratio: {{ $imgObj.Width }} / {{ $imgObj.Height }}">
+    style="--blur-img: url('{{ $lqip }}'); aspect-ratio: {{ $imgObj.Width }} / {{ $imgObj.Height }}; max-width: min(100%, {{ $imgObj.Width }}px, calc(520px * {{ $imgObj.Width }} / {{ $imgObj.Height }})); margin-inline: auto;">
     <img
       class="my-0 rounded-md blur-img article-blur-img"
       loading="lazy"

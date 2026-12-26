@@ -10,6 +10,14 @@
 {{- end -}}
 {{- $url := cond (ne $path "") ($path | absURL) "" -}}
 {{- with resources.Get (strings.TrimPrefix "/" $path) -}}
-  {{- $url = .Permalink -}}
+  {{- $img := . -}}
+  {{- if and (ne $img.MediaType.SubType "svg") (ne $img.MediaType.SubType "gif") (gt (len $img.Content) 100000) -}}
+    {{- if gt $img.Width 1200 -}}
+      {{- $img = $img.Resize "1200x jpg q80" -}}
+    {{- else -}}
+      {{- $img = $img.Resize (printf "%dx jpg q80" $img.Width) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $url = $img.Permalink -}}
 {{- end -}}
 {{- return $url -}}

@@ -118,7 +118,7 @@ cf auth login
 
    ![Catch-all 规则已指向目标邮箱并启用为 Active](image/14-cf-catchall-active.png)
 
-5. 用任意其他邮箱向——比如 `1@yourdomain.com` 发一封测试邮件，检查对应的真实主邮箱（含垃圾箱）是否收到转发邮件。若日后需屏蔽某个具体前缀，在 **Routing rules** 为其单建一条 **Drop** 规则即可。
+5. 用任意其他邮箱向——比如 <code>1<span>@</span>yourdomain.com</code> 发一封测试邮件，检查对应的真实主邮箱（含垃圾箱）是否收到转发邮件。若日后需屏蔽某个具体前缀，在 **Routing rules** 为其单建一条 **Drop** 规则即可。
 6. 如下图，若向以 `@yourdomain` 为后缀的随意邮箱发件后，你的真实收件箱收到了信息，那么恭喜你，已经完成收件设置。
 
    ![实测往任意域名邮箱前缀发信并成功转发到主邮箱](image/15-receive-test-success.png)
